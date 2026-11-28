@@ -296,6 +296,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Profile Registered!'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
 
     final farmers = await farmerService.getFarmers();
     final created = farmers.firstWhere((f) => f.userId == 'bilal@example.com');
@@ -312,11 +314,27 @@ void main() {
       return true;
     };
 
-    await tester.pumpWidget(buildApp(const FarmerListingScreen()));
+    await tester.pumpWidget(
+      AuthScope(
+        controller: authController,
+        child: MaterialApp(
+          key: const ValueKey('farmer-listing-test'),
+          home: const FarmerListingScreen(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Bilal Ahmad'), findsOneWidget);
 
-    await tester.pumpWidget(buildApp(FarmerProfileScreen(farmer: created)));
+    await tester.pumpWidget(
+      AuthScope(
+        controller: authController,
+        child: MaterialApp(
+          key: const ValueKey('farmer-profile-test'),
+          home: FarmerProfileScreen(farmer: created),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Call Farmer'), findsOneWidget);

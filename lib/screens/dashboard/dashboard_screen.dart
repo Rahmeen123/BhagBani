@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../farmer/widgets/community_login_gate.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/plant_recommendation/screens/plant_intro_screen.dart';
 import '../../features/crop_recommendation/screens/crop_recommendation_intro_screen.dart';
@@ -13,10 +12,7 @@ import '../../widgets/section_heading.dart';
 import '../auth/login_screen.dart';
 import '../coming_soon_screen.dart';
 import '../farmer/become_farmer_screen.dart';
-import '../farmer/farmer_listing_screen.dart';
 import '../farmer/hire_farmer_landing_screen.dart';
-import '../farmer/widgets/login_required_dialog.dart';
-import '../help/help_guide_screen.dart';
 import '../land/offer_land_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../nursery/browse_plants_screen.dart';

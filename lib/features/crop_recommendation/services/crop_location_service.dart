@@ -5,7 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../models/crop_farm_location.dart';
 
 class CropLocationService {
-  final _geocoding = Geocoding();
+  late final _geocoding = Geocoding();
 
   Future<CropFarmLocation> currentLocation() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
@@ -45,6 +45,38 @@ class CropLocationService {
     } on Exception {
       throw const CropLocationException(
         'Could not read your location. Tap the map to select your farm.',
+      );
+    }
+  }
+
+  /// Geocode a free-text [query] (city name, village, district, etc.) and
+  /// return the first result.  Throws [CropLocationException] if nothing is
+  /// found or the network is unavailable.
+  Future<CropFarmLocation> fromAddress(String query) async {
+    if (query.trim().isEmpty) {
+      throw const CropLocationException('Please enter a location name.');
+    }
+    try {
+      final locations = await _geocoding.locationFromAddress(query.trim());
+      if (locations.isEmpty) {
+        throw const CropLocationException(
+          'Location not found. Try a city or district name.',
+        );
+      }
+      final loc = locations.first;
+      return fromCoordinates(
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+      );
+    } on CropLocationException {
+      rethrow;
+    } on PlatformException {
+      throw const CropLocationException(
+        'Could not search location. Check your connection and try again.',
+      );
+    } on Exception {
+      throw const CropLocationException(
+        'Could not search location. Check your connection and try again.',
       );
     }
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/map_type_toggle.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/land_analysis_request.dart';
 import '../repository/satellite_analysis_repository.dart';
@@ -28,6 +29,7 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
   bool _isConfirmed = false;
   String? _selectionError;
   GoogleMapController? _mapController;
+  MapType _mapType = MapType.satellite;
 
   @override
   void dispose() {
@@ -131,6 +133,7 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                       mapToolbarEnabled: false,
                       myLocationButtonEnabled: false,
                       zoomControlsEnabled: false,
+                      mapType: _mapType,
                       markers: {
                         for (var index = 0; index < _boundary.length; index++)
                           Marker(
@@ -187,6 +190,14 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 16,
+                      left: 16,
+                      child: MapTypeToggle(
+                        mapType: _mapType,
+                        onChanged: (type) => setState(() => _mapType = type),
                       ),
                     ),
                   ],

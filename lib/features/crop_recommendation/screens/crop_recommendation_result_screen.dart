@@ -86,6 +86,8 @@ class _CropRecommendationResultScreenState
                     )
                   : _SuccessState(
                       location: widget.location.address,
+                      areaAcres: widget.location.areaAcres,
+                      pointCount: widget.location.pointCount,
                       weather: _result!.weather,
                       recommendations: _result!.recommendations,
                     ),
@@ -162,13 +164,25 @@ class _ErrorState extends StatelessWidget {
 class _SuccessState extends StatelessWidget {
   const _SuccessState({
     required this.location,
+    this.areaAcres,
+    this.pointCount = 0,
     required this.weather,
     required this.recommendations,
   });
 
   final String location;
+  final double? areaAcres;
+  final int pointCount;
   final CropWeather weather;
   final List<CropRecommendation> recommendations;
+
+  String _formatArea(double acres) {
+    final kanals = acres * 8.0;
+    final areaText = acres < 0.125
+        ? '${acres.toStringAsFixed(3)} Acres (${(acres * 160).toStringAsFixed(1)} Marlas)'
+        : '${acres.toStringAsFixed(2)} Acres (${kanals.toStringAsFixed(1)} Kanals)';
+    return pointCount >= 3 ? '$areaText · $pointCount corners' : areaText;
+  }
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -210,6 +224,17 @@ class _SuccessState extends StatelessWidget {
                           color: AppColors.dark,
                         ),
                       ),
+                      if (areaAcres != null && areaAcres! > 0) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Measured land: ${_formatArea(areaAcres!)}',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

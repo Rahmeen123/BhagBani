@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../core/theme/app_theme.dart';
 import '../models/land_coordinate.dart';
 import '../utils/land_geometry.dart';
+import 'map_type_toggle.dart';
 
 /// Signature allowing tests to substitute a lightweight stand-in for [GoogleMap].
 typedef BoundaryMapBuilder = Widget Function(
@@ -329,38 +330,9 @@ class _LandBoundaryMapState extends State<LandBoundaryMap> {
           Positioned(
             top: 12,
             left: 12,
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.borderLight),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _MapTypeChip(
-                    label: 'Satellite',
-                    icon: Icons.satellite_alt_rounded,
-                    selected: _mapType == MapType.satellite,
-                    onTap: () => setState(() => _mapType = MapType.satellite),
-                  ),
-                  const SizedBox(width: 2),
-                  _MapTypeChip(
-                    label: 'Normal',
-                    icon: Icons.map_outlined,
-                    selected: _mapType == MapType.normal,
-                    onTap: () => setState(() => _mapType = MapType.normal),
-                  ),
-                ],
-              ),
+            child: MapTypeToggle(
+              mapType: _mapType,
+              onChanged: (type) => setState(() => _mapType = type),
             ),
           ),
 
@@ -439,52 +411,6 @@ class _LandBoundaryMapState extends State<LandBoundaryMap> {
     }
     return content;
   }
-}
-
-class _MapTypeChip extends StatelessWidget {
-  const _MapTypeChip({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: selected ? Colors.white : AppColors.dark,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.dark,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
 }
 
 class _MapOverlayButton extends StatelessWidget {
