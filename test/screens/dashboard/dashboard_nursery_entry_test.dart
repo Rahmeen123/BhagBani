@@ -1,21 +1,24 @@
-import 'dart:convert';
-
 import 'package:baghbani/models/nursery.dart';
 import 'package:baghbani/models/user_profile.dart';
 import 'package:baghbani/providers/auth_scope.dart';
 import 'package:baghbani/screens/dashboard/dashboard_screen.dart';
 import 'package:baghbani/services/auth_service.dart';
+import 'package:baghbani/services/nursery_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeSqliteForTests('dashboard-nursery'));
 
   testWidgets(
       'places Add your nursery in Dashboard and removes it from Profile',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
+    await prepareDatabaseForWidgetTest(tester);
     final controller = AuthController(AuthService());
 
     await tester.pumpWidget(
@@ -57,9 +60,9 @@ void main() {
       image: '',
       createdAt: DateTime(2026),
     );
-    SharedPreferences.setMockInitialValues({
-      'baghbani.nurseries': [jsonEncode(nursery.toJson())],
-    });
+    SharedPreferences.setMockInitialValues({});
+    await prepareDatabaseForWidgetTest(tester);
+    await NurseryService().registerNursery(nursery);
     final controller = AuthController(AuthService())
       ..profile = const UserProfile(
         name: 'Gardener',

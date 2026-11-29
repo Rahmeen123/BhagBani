@@ -5,14 +5,21 @@ import '../models/land_application.dart';
 import '../models/land_coordinate.dart';
 import '../models/land_offer.dart';
 import '../utils/land_geometry.dart';
+import 'community_dao.dart';
+import 'database_service.dart';
 import 'demo_notification_service.dart';
 
 class LandService {
+  LandService({DatabaseService? databaseService})
+      : _dao = CommunityDao(databaseService ?? DatabaseService());
+
   static const _landOffersKey = 'baghbani.land_offers';
   static const _landsKey = 'baghbani.lands';
   static const _applicationsKey = 'baghbani.land_applications';
   static const _sampleLandImage =
       'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=80';
+  final CommunityDao _dao;
+  Future<void>? _initializing;
 
   static final List<LandOffer> _sampleOffers = [
     LandOffer(
@@ -53,7 +60,8 @@ class LandService {
         LandCoordinate(latitude: lat - dLat, longitude: lng - dLng),
         LandCoordinate(latitude: lat + dLat, longitude: lng - dLng),
         LandCoordinate(latitude: lat + dLat * 0.9, longitude: lng + dLng),
-        LandCoordinate(latitude: lat - dLat * 0.95, longitude: lng + dLng * 0.85),
+        LandCoordinate(
+            latitude: lat - dLat * 0.95, longitude: lng + dLng * 0.85),
       ];
 
   static final List<Land> _sampleLands = [
@@ -229,23 +237,17 @@ class LandService {
       );
 
   Future<List<LandOffer>> getLandOffers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_landOffersKey) ?? [];
-    final customOffers = customRaw.map((e) {
-      return LandOffer.fromJson(jsonDecode(e) as Map<String, dynamic>);
-    }).toList();
-
-    return [...customOffers, ..._sampleOffers];
+    await _ensureInitialized();
+    return _dao.getLandOffers();
   }
 
   Land _landFromOffer(LandOffer offer) {
     final hasBoundary = offer.polygonCoordinates.length >= 3;
     final parsedArea =
         double.tryParse(offer.acreage.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
-    final resolvedArea =
-        hasBoundary && parsedArea <= 0
-            ? LandGeometry.areaAcres(offer.polygonCoordinates)
-            : parsedArea;
+    final resolvedArea = hasBoundary && parsedArea <= 0
+        ? LandGeometry.areaAcres(offer.polygonCoordinates)
+        : parsedArea;
     return Land(
       id: offer.id,
       ownerUserId: offer.userId,
@@ -272,38 +274,26 @@ class LandService {
   }
 
   Future<void> submitLandOffer(LandOffer offer) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_landOffersKey) ?? [];
-    customRaw.insert(0, jsonEncode(offer.toJson()));
-    await prefs.setStringList(_landOffersKey, customRaw);
-
-    final lands = await _readLands(prefs);
-    if (!lands.any((land) => land.id == offer.id)) {
-      lands.insert(0, _landFromOffer(offer));
-      await prefs.setStringList(
-        _landsKey,
-        lands.map((land) => jsonEncode(land.toJson())).toList(),
-      );
-    }
+    await _ensureInitialized();
+    await _dao.saveLandOfferWithListing(offer, _landFromOffer(offer));
   }
 
   Future<List<Land>> getLands() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lands = await _readLands(prefs);
-    final customRaw = prefs.getStringList(_landOffersKey) ?? [];
+    await _ensureInitialized();
+    final lands = await _dao.getLands();
     final knownIds = lands.map((land) => land.id).toSet();
-    for (final raw in customRaw) {
-      final offer = LandOffer.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      if (knownIds.add(offer.id)) {
+    final sampleOfferIds = _sampleOffers.map((offer) => offer.id).toSet();
+    for (final offer in await _dao.getLandOffers()) {
+      if (!sampleOfferIds.contains(offer.id) && knownIds.add(offer.id)) {
         lands.add(_landFromOffer(offer));
       }
     }
-    return [...lands, ..._sampleLands];
+    return lands;
   }
 
   Future<void> submitApplication(LandApplication application) async {
-    final prefs = await SharedPreferences.getInstance();
-    final applications = await _readApplications(prefs);
+    await _ensureInitialized();
+    final applications = await _dao.getLandApplications();
     final lands = await getLands();
     final matchingLands = lands.where((item) => item.id == application.landId);
     final land = matchingLands.isEmpty ? null : matchingLands.first;
@@ -321,13 +311,8 @@ class LandService {
     )) {
       throw StateError('You have already applied for this land.');
     }
-    applications.insert(
-      0,
+    await _dao.saveLandApplication(
       application.copyWith(ownerUserId: land.ownerUserId),
-    );
-    await prefs.setStringList(
-      _applicationsKey,
-      applications.map((item) => jsonEncode(item.toJson())).toList(),
     );
     await DemoNotificationService().add(
       userId: land.ownerUserId,
@@ -339,8 +324,8 @@ class LandService {
 
   Future<List<LandApplication>> getApplicationsByFarmer(
       String farmerUserId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final applications = await _readApplications(prefs);
+    await _ensureInitialized();
+    final applications = await _dao.getLandApplications();
     return applications
         .where((item) => item.farmerUserId == farmerUserId)
         .toList();
@@ -348,9 +333,9 @@ class LandService {
 
   Future<List<({Land land, LandApplication application})>>
       getApplicationsForOwner(String ownerUserId, {String? landId}) async {
-    final prefs = await SharedPreferences.getInstance();
+    await _ensureInitialized();
     final lands = await getLands();
-    final applications = await _readApplications(prefs);
+    final applications = await _dao.getLandApplications();
     final landById = {for (final land in lands) land.id: land};
     return applications
         .where((application) {
@@ -370,9 +355,9 @@ class LandService {
 
   Future<List<({Land land, LandApplication application})>>
       getApplicationsForLand(String landId, {String? ownerUserId}) async {
-    final prefs = await SharedPreferences.getInstance();
+    await _ensureInitialized();
     final lands = await getLands();
-    final applications = await _readApplications(prefs);
+    final applications = await _dao.getLandApplications();
     final matchingLands = lands.where((land) => land.id == landId);
     if (matchingLands.isEmpty) return [];
     final land = matchingLands.first;
@@ -400,11 +385,14 @@ class LandService {
       throw ArgumentError.value(
           status, 'status', 'Expected Accepted or Rejected');
     }
-    final prefs = await SharedPreferences.getInstance();
-    final applications = await _readApplications(prefs);
-    final index = applications.indexWhere((item) => item.id == applicationId);
-    if (index == -1) throw StateError('Application not found.');
-    final application = applications[index];
+    await _ensureInitialized();
+    final applications = await _dao.getLandApplications();
+    final matchingApplications =
+        applications.where((item) => item.id == applicationId);
+    if (matchingApplications.isEmpty) {
+      throw StateError('Application not found.');
+    }
+    final application = matchingApplications.first;
     final lands = await getLands();
     final matchingLands = lands.where((land) => land.id == application.landId);
     if (matchingLands.isEmpty ||
@@ -414,11 +402,7 @@ class LandService {
     if (application.status != LandApplication.pending) {
       throw StateError('This application has already been reviewed.');
     }
-    applications[index] = application.copyWith(status: status);
-    await prefs.setStringList(
-      _applicationsKey,
-      applications.map((item) => jsonEncode(item.toJson())).toList(),
-    );
+    await _dao.updateLandApplicationStatus(applicationId, status);
     await DemoNotificationService().add(
       userId: application.farmerUserId,
       title: status == LandApplication.accepted
@@ -437,71 +421,80 @@ class LandService {
   }
 
   Future<int> getApplicationCountForLand(String landId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final applications = await _readApplications(prefs);
-    return applications.where((item) => item.landId == landId).length;
+    await _ensureInitialized();
+    return _dao.getApplicationCountForLand(landId);
   }
 
   Future<void> updateLand(Land updatedLand) async {
-    final prefs = await SharedPreferences.getInstance();
-    final lands = await _readLands(prefs);
-    final index = lands.indexWhere((land) => land.id == updatedLand.id);
-    if (index == -1) {
-      lands.insert(0, updatedLand);
-    } else {
-      if (lands[index].ownerUserId != updatedLand.ownerUserId) {
-        throw StateError('Only the land owner can update this listing.');
-      }
-      lands[index] = updatedLand;
+    await _ensureInitialized();
+    final existing = await _dao.getLandById(updatedLand.id);
+    if (existing != null && existing.ownerUserId != updatedLand.ownerUserId) {
+      throw StateError('Only the land owner can update this listing.');
     }
-    await prefs.setStringList(
-      _landsKey,
-      lands.map((land) => jsonEncode(land.toJson())).toList(),
-    );
+    await _dao.saveLand(updatedLand);
   }
 
   Future<void> deleteLand(String landId, String ownerUserId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final lands = await _readLands(prefs);
-    final matchingLands = lands.where((item) => item.id == landId);
-    final land = matchingLands.isEmpty ? null : matchingLands.first;
+    await _ensureInitialized();
+    final land = await _dao.getLandById(landId);
     if (land == null) throw StateError('Land listing not found.');
     if (land.ownerUserId != ownerUserId) {
       throw StateError('Only the land owner can delete this listing.');
     }
-    lands.removeWhere((item) => item.id == landId);
-    await prefs.setStringList(
-      _landsKey,
-      lands.map((item) => jsonEncode(item.toJson())).toList(),
-    );
-    final applications = await _readApplications(prefs);
-    applications.removeWhere((item) => item.landId == landId);
-    await prefs.setStringList(
-      _applicationsKey,
-      applications.map((item) => jsonEncode(item.toJson())).toList(),
-    );
-    final offers = prefs.getStringList(_landOffersKey) ?? [];
-    offers.removeWhere((raw) {
-      final offer = LandOffer.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      return offer.id == landId && offer.userId == ownerUserId;
-    });
-    await prefs.setStringList(_landOffersKey, offers);
+    await _dao.deleteLand(landId);
   }
 
-  Future<List<Land>> _readLands(SharedPreferences prefs) async {
-    final raw = prefs.getStringList(_landsKey) ?? [];
-    return raw
-        .map(
-            (entry) => Land.fromJson(jsonDecode(entry) as Map<String, dynamic>))
-        .toList();
+  Future<void> close() => _dao.close();
+
+  Future<void> _ensureInitialized() async {
+    final pending = _initializing;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+
+    final initialization = _initializeDatabase();
+    _initializing = initialization;
+    try {
+      await initialization;
+    } catch (_) {
+      _initializing = null;
+      rethrow;
+    }
   }
 
-  Future<List<LandApplication>> _readApplications(
-      SharedPreferences prefs) async {
-    final raw = prefs.getStringList(_applicationsKey) ?? [];
-    return raw
-        .map((entry) =>
-            LandApplication.fromJson(jsonDecode(entry) as Map<String, dynamic>))
+  Future<void> _initializeDatabase() async {
+    final prefs = await SharedPreferences.getInstance();
+    final legacyOffers = (prefs.getStringList(_landOffersKey) ?? [])
+        .map((raw) => LandOffer.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
         .toList();
+    final legacyLands = (prefs.getStringList(_landsKey) ?? [])
+        .map((raw) => Land.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
+        .toList();
+    final legacyApplications = (prefs.getStringList(_applicationsKey) ?? [])
+        .map((raw) => LandApplication.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
+        .toList();
+    final legacyLandIds = legacyLands.map((land) => land.id).toSet();
+    for (final offer in legacyOffers) {
+      if (legacyLandIds.add(offer.id)) {
+        legacyLands.add(_landFromOffer(offer));
+      }
+    }
+    await _dao.initializeLandData(
+      seedOffers: _sampleOffers,
+      seedLands: _sampleLands,
+      legacyOffers: legacyOffers,
+      legacyLands: legacyLands,
+      legacyApplications: legacyApplications,
+    );
+    await prefs.remove(_landOffersKey);
+    await prefs.remove(_landsKey);
+    await prefs.remove(_applicationsKey);
   }
 }

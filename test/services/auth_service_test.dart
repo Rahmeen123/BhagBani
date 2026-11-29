@@ -47,10 +47,6 @@ void main() {
   test('persists accounts in SQLite and restores the session after restart',
       () async {
     expect(await service.register(profile, 'password123'), isTrue);
-    final prefs = await SharedPreferences.getInstance();
-    final userId = prefs.getInt('baghbani.user_id');
-    expect(userId, isNotNull);
-    expect(prefs.getBool('baghbani.signed_in'), isTrue);
 
     final database = await databaseFactoryFfi.openDatabase(databasePath);
     final columns = await database.rawQuery('PRAGMA table_info(users)');
@@ -69,6 +65,10 @@ void main() {
     final row = (await database.query('users')).single;
     expect(row['password_hash'], isNot('password123'));
     expect(row['created_at'], isNotEmpty);
+    final session = (await database.query('current_session')).single;
+    final userId = session['user_id'];
+    expect(userId, row['id']);
+    expect(session['remember_me'], 1);
     await database.close();
 
     await service.close();
@@ -86,8 +86,10 @@ void main() {
     expect(await service.restoreProfile(), isNull);
     expect(await service.signIn('RAHMEEN12@GMAIL.COM', 'password123'), isTrue);
     expect((await service.restoreProfile())?.email, profile.email);
-    expect(prefs.getInt('baghbani.user_id'), userId);
-    expect(prefs.getBool('baghbani.signed_in'), isTrue);
+    final persisted = await databaseFactoryFfi.openDatabase(databasePath);
+    expect(
+        (await persisted.query('current_session')).single['user_id'], userId);
+    await persisted.close();
   });
 
   test('rejects duplicate email addresses without replacing the account',
@@ -119,8 +121,14 @@ void main() {
     final restored = await service.restoreProfile();
 
     expect(restored?.email, profile.email);
-    expect(legacyPrefs.getInt('baghbani.user_id'), isNotNull);
+    expect(legacyPrefs.getInt('baghbani.user_id'), isNull);
     expect(legacyPrefs.getString('baghbani.profile'), isNull);
+    expect(legacyPrefs.getBool('baghbani.signed_in'), isNull);
+    await service.close();
+    final database = await databaseFactoryFfi.openDatabase(databasePath);
+    expect(await database.query('current_session'), hasLength(1));
+    await database.close();
+    service = createService();
     expect(await service.signIn(profile.email, 'password123'), isTrue);
   });
 
@@ -130,9 +138,61 @@ void main() {
 
     await service.signOut();
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('baghbani.signed_in'), isFalse);
-    expect(prefs.getInt('baghbani.user_id'), isNull);
+    await service.close();
+    final database = await databaseFactoryFfi.openDatabase(databasePath);
+    expect(await database.query('current_session'), isEmpty);
+    await database.close();
+    service = createService();
     expect(await service.signIn(profile.email, 'password123'), isTrue);
+  });
+
+  test('repairs a partial v3 database without losing existing users', () async {
+    final legacyDatabase = await databaseFactoryFfi.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(
+        version: 3,
+        onCreate: (database, version) async {
+          await database.execute('''
+            CREATE TABLE users (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              email TEXT NOT NULL,
+              password_hash TEXT NOT NULL,
+              phone TEXT NOT NULL,
+              location TEXT NOT NULL,
+              whatsapp_number TEXT,
+              address TEXT,
+              created_at TEXT NOT NULL
+            )
+          ''');
+          await database.insert('users', {
+            'name': profile.name,
+            'email': profile.email,
+            'password_hash':
+                sha256.convert(utf8.encode('password123')).toString(),
+            'phone': profile.phone,
+            'location': profile.location,
+            'created_at': DateTime.now().toIso8601String(),
+          });
+        },
+      ),
+    );
+    await legacyDatabase.close();
+
+    expect(await service.restoreProfile(), isNull);
+    await service.close();
+
+    final repairedDatabase =
+        await databaseFactoryFfi.openDatabase(databasePath);
+    expect(await repairedDatabase.query('current_session'), isEmpty);
+    expect(await repairedDatabase.query('migration_state'), hasLength(1));
+    expect(await repairedDatabase.query('users'), hasLength(1));
+    expect(await repairedDatabase.query('nurseries'), isEmpty);
+    expect(
+      (await repairedDatabase.rawQuery('PRAGMA table_info(users)'))
+          .map((column) => column['name']),
+      contains('role'),
+    );
+    await repairedDatabase.close();
   });
 }

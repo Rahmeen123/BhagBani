@@ -15,6 +15,8 @@ import 'package:baghbani/screens/land/offer_land_screen.dart';
 import 'package:baghbani/services/auth_service.dart';
 import 'package:baghbani/services/land_service.dart';
 
+import '../helpers/sqlite_test_setup.dart';
+
 class _FakeAuthService extends AuthService {
   UserProfile? _profile;
   String? _password;
@@ -57,15 +59,19 @@ void main() {
   late LandService landService;
   late _FakeAuthService fakeAuthService;
   late AuthController authController;
+  var testRun = 0;
 
-  setUp(() {
+  setUp(() async {
+    await initializeSqliteForTests('community-workflow-${testRun++}');
     SharedPreferences.setMockInitialValues({});
     landService = LandService();
     fakeAuthService = _FakeAuthService();
     authController = AuthController(fakeAuthService);
   });
 
-  tearDown(() => authController.dispose());
+  tearDown(() {
+    authController.dispose();
+  });
 
   Widget buildApp(Widget child) {
     return AuthScope(
@@ -78,6 +84,7 @@ void main() {
 
   testWidgets('OfferLandLandingScreen shows Add New Land and My Land Listings',
       (tester) async {
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -93,6 +100,7 @@ void main() {
   testWidgets(
       'My Land Listings displays land card details and Manage Listing button',
       (tester) async {
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -113,7 +121,7 @@ void main() {
       status: 'Available',
       createdAt: DateTime.now(),
     );
-    await landService.updateLand(land);
+    await tester.runAsync(() => landService.updateLand(land));
 
     final app = LandApplication(
       id: 'app_1',
@@ -128,7 +136,7 @@ void main() {
       status: LandApplication.pending,
       createdAt: DateTime.now(),
     );
-    await landService.submitApplication(app);
+    await tester.runAsync(() => landService.submitApplication(app));
 
     await tester.pumpWidget(
       buildApp(const MyLandListingsScreen(ownerUserId: 'owner@example.com')),
@@ -149,6 +157,7 @@ void main() {
   testWidgets(
       'Manage Listing screen shows Land Details, Edit, Close, Delete, and Applications badge',
       (tester) async {
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -169,7 +178,7 @@ void main() {
       status: 'Available',
       createdAt: DateTime.now(),
     );
-    await landService.updateLand(land);
+    await tester.runAsync(() => landService.updateLand(land));
 
     await tester.pumpWidget(
       buildApp(
@@ -207,6 +216,7 @@ void main() {
   testWidgets(
       'Land Applications screen displays only applicants for THIS land and allows Accept/Reject',
       (tester) async {
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -243,8 +253,8 @@ void main() {
       status: 'Available',
       createdAt: DateTime.now(),
     );
-    await landService.updateLand(land1);
-    await landService.updateLand(land2);
+    await tester.runAsync(() => landService.updateLand(land1));
+    await tester.runAsync(() => landService.updateLand(land2));
 
     final app1 = LandApplication(
       id: 'app_for_a',
@@ -272,8 +282,8 @@ void main() {
       status: LandApplication.pending,
       createdAt: DateTime.now(),
     );
-    await landService.submitApplication(app1);
-    await landService.submitApplication(app2);
+    await tester.runAsync(() => landService.submitApplication(app1));
+    await tester.runAsync(() => landService.submitApplication(app2));
 
     await tester.pumpWidget(
       buildApp(
@@ -293,7 +303,8 @@ void main() {
     expect(find.text('10 years experience'), findsOneWidget);
     expect(find.text('Wheat & Rice harvest'), findsOneWidget);
     expect(find.text('Lahore district'), findsOneWidget);
-    expect(find.text('I have modern equipment for Land Alpha.'), findsOneWidget);
+    expect(
+        find.text('I have modern equipment for Land Alpha.'), findsOneWidget);
     expect(find.text('View Profile'), findsOneWidget);
     expect(find.text('Accept'), findsOneWidget);
     expect(find.text('Reject'), findsOneWidget);
@@ -304,15 +315,17 @@ void main() {
 
     // Status updated
     expect(find.text('Accepted'), findsAtLeastNWidgets(1));
-    final updated =
-        (await landService.getApplicationsByFarmer('farmer_a@example.com'))
-            .first;
+    final updated = (await tester.runAsync(
+      () => landService.getApplicationsByFarmer('farmer_a@example.com'),
+    ))!
+        .first;
     expect(updated.status, LandApplication.accepted);
   });
 
   testWidgets(
       'Guest clicking Apply in LandDetailScreen is gated by Login, and after login continues to application form',
       (tester) async {
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -366,17 +379,22 @@ void main() {
 
     // Does NOT redirect to dashboard, continues directly to ApplyLandScreen!
     expect(find.byType(ApplyLandScreen), findsOneWidget);
-    expect(find.text('Apply for Canal-side wheat and rice farm'), findsOneWidget);
+    expect(
+        find.text('Apply for Canal-side wheat and rice farm'), findsOneWidget);
     expect(find.text('Good morning,'), findsNothing);
 
     // Fill application form
     final formInputs = find.byType(TextFormField);
-    await tester.enterText(formInputs.at(0), 'Hello, I am an experienced farmer.');
+    await tester.enterText(
+        formInputs.at(0), 'Hello, I am an experienced farmer.');
     await tester.enterText(formInputs.at(1), 'Expert in rice and wheat.');
     await tester.enterText(formInputs.at(2), '8 years of cultivation.');
 
     // Submit Application
     await tester.tap(find.text('Submit Application'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     // Submitting redirects directly to My Applications (MyAppliedLandsScreen)!
@@ -389,6 +407,7 @@ void main() {
   testWidgets(
       'My Applications displays Land Name, Owner, and Status (Pending, Accepted, Rejected)',
       (tester) async {
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -409,7 +428,7 @@ void main() {
       status: 'Available',
       createdAt: DateTime.now(),
     );
-    await landService.updateLand(land);
+    await tester.runAsync(() => landService.updateLand(land));
 
     final application = LandApplication(
       id: 'app_citrus',
@@ -424,7 +443,7 @@ void main() {
       status: LandApplication.accepted,
       createdAt: DateTime.now(),
     );
-    await landService.submitApplication(application);
+    await tester.runAsync(() => landService.submitApplication(application));
 
     await tester.pumpWidget(
       buildApp(

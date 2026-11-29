@@ -20,8 +20,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeSqliteForTests('plant-recommendation-ui'));
 
   group('PlantRepository and PlantRecommendationService', () {
     final service = PlantRecommendationService();
@@ -50,12 +53,14 @@ void main() {
 
     test('decodes mixed UTF-8 and Windows-1252 bytes cleanly', () {
       final bytes = Uint8List.fromList([
-        0x44, 0x65, 0x76, 0x69, 0x6C, 0x92, 0x73, 0x20, 0x49, 0x76, 0x79, // Devil’s Ivy
+        0x44, 0x65, 0x76, 0x69, 0x6C, 0x92, 0x73, 0x20, 0x49, 0x76,
+        0x79, // Devil’s Ivy
       ]);
       expect(PlantRepository.decodeCsvBytes(bytes), 'Devil’s Ivy');
     });
 
-    test('recommends top 5 unique plants and scores Snake Plant 95% when soil is skipped',
+    test(
+        'recommends top 5 unique plants and scores Snake Plant 95% when soil is skipped',
         () async {
       final plants = await PlantRepository().getPlants();
       final results = service.recommend(
@@ -92,7 +97,8 @@ void main() {
       }
     });
 
-    test('awards 100% when soil and growth also match, and never blocks on soil mismatch',
+    test(
+        'awards 100% when soil and growth also match, and never blocks on soil mismatch',
         () {
       const samplePlants = [
         Plant(
@@ -179,6 +185,7 @@ void main() {
         'password123',
       );
       await auth.continueAsGuest();
+      await prepareDatabaseForWidgetTest(tester);
 
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1;

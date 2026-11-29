@@ -6,12 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeSqliteForTests('wishlist-orders'));
 
   testWidgets('loads wishlist after auth dependencies are available',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
+    await prepareDatabaseForWidgetTest(tester);
     final controller = AuthController(AuthService());
 
     await tester.pumpWidget(
@@ -31,6 +35,7 @@ void main() {
   testWidgets('loads plant orders after auth dependencies are available',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
+    await prepareDatabaseForWidgetTest(tester);
     final controller = AuthController(AuthService());
 
     await tester.pumpWidget(
