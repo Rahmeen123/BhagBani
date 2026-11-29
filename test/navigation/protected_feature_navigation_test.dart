@@ -13,8 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeSqliteForTests('protected-navigation'));
   late AuthController auth;
   late _TestAuthService authService;
 
@@ -131,6 +134,7 @@ void main() {
       'password123',
     );
     await auth.continueAsGuest();
+    await prepareDatabaseForWidgetTest(tester);
     tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

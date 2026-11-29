@@ -21,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -30,7 +32,8 @@ void main() {
       const lon0 = 74.3587;
       // 63.614907m x 63.614907m square == 1.00 acre, perimeter ~254.46m
       const sideMeters = 63.614907;
-      const dLat = (sideMeters / LandGeometry.earthRadiusMeters) * 180 / math.pi;
+      const dLat =
+          (sideMeters / LandGeometry.earthRadiusMeters) * 180 / math.pi;
       final dLon = (sideMeters /
               (LandGeometry.earthRadiusMeters *
                   math.cos(lat0 * math.pi / 180))) *
@@ -54,6 +57,7 @@ void main() {
 
     test('saves and restores polygon coordinates without storing images',
         () async {
+      await initializeSqliteForTests('land-boundary-data');
       SharedPreferences.setMockInitialValues({});
       final service = LandService();
       const polygon = [
@@ -95,13 +99,16 @@ void main() {
       expect(saved.centerLocation, center);
       expect(saved.perimeterMeters, perimeter);
       expect(saved.location, 'Raiwind Road, Lahore');
+      await service.close();
     });
   });
 
   group('Offer a Land -> Select Farm Boundary -> Find Land Details UI', () {
     late AuthController auth;
+    var testRun = 0;
 
-    setUp(() {
+    setUp(() async {
+      await initializeSqliteForTests('land-boundary-ui-${testRun++}');
       SharedPreferences.setMockInitialValues({});
       auth = AuthController(AuthService())
         ..profile = const UserProfile(
@@ -118,6 +125,7 @@ void main() {
     testWidgets(
         'OfferLandScreen navigates to SelectFarmBoundaryScreen after form validation',
         (tester) async {
+      await prepareDatabaseForWidgetTest(tester);
       tester.view.physicalSize = const Size(800, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -148,6 +156,7 @@ void main() {
     testWidgets(
         'SelectFarmBoundaryScreen supports draw, undo, clear, confirm/edit, search, satellite/normal toggle, and save',
         (tester) async {
+      await prepareDatabaseForWidgetTest(tester);
       tester.view.physicalSize = const Size(800, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -281,6 +290,7 @@ void main() {
     testWidgets(
         'Find Land LandDetailScreen renders saved polygon on interactive satellite map with toggle',
         (tester) async {
+      await prepareDatabaseForWidgetTest(tester);
       tester.view.physicalSize = const Size(800, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);

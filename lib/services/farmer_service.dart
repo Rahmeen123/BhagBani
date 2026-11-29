@@ -1,11 +1,20 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/farmer.dart';
 import '../models/hiring_request.dart';
+import 'community_dao.dart';
+import 'database_service.dart';
 
 class FarmerService {
+  FarmerService({DatabaseService? databaseService})
+      : _dao = CommunityDao(databaseService ?? DatabaseService());
+
   static const _customFarmersKey = 'baghbani.custom_farmers';
   static const _hiringRequestsKey = 'baghbani.hiring_requests';
+  final CommunityDao _dao;
+  Future<void>? _initializing;
 
   // 8-10 realistic sample farmers from agricultural hubs in Pakistan
   static final List<Farmer> _sampleFarmers = [
@@ -17,7 +26,11 @@ class FarmerService {
       address: 'Raiwind Road, Lahore',
       experienceYears: 8,
       skills: ['Crop Farming', 'Irrigation Management', 'Wheat & Rice'],
-      services: ['Field Preparation', 'Sowing & Transplanting', 'Drip Irrigation Setup'],
+      services: [
+        'Field Preparation',
+        'Sowing & Transplanting',
+        'Drip Irrigation Setup'
+      ],
       availability: true,
       rating: 4.9,
       reviewsCount: 28,
@@ -53,7 +66,11 @@ class FarmerService {
       address: 'Bosan Road, Multan',
       experienceYears: 10,
       skills: ['Crop Farming', 'Tree Plantation', 'Pest Management'],
-      services: ['Orchard Pruning', 'Pest Control Spraying', 'Cotton Picking Supervision'],
+      services: [
+        'Orchard Pruning',
+        'Pest Control Spraying',
+        'Cotton Picking Supervision'
+      ],
       availability: true,
       rating: 4.9,
       reviewsCount: 35,
@@ -71,7 +88,11 @@ class FarmerService {
       address: 'Jaranwala Road, Faisalabad',
       experienceYears: 6,
       skills: ['Crop Farming', 'Irrigation Management', 'Farm Maintenance'],
-      services: ['Canal Water Management', 'Fertilizer Application', 'Weed Removal'],
+      services: [
+        'Canal Water Management',
+        'Fertilizer Application',
+        'Weed Removal'
+      ],
       availability: false,
       rating: 4.7,
       reviewsCount: 19,
@@ -89,7 +110,11 @@ class FarmerService {
       address: 'Bhalwal Road, Sargodha',
       experienceYears: 15,
       skills: ['Tree Plantation', 'Pest Management', 'Irrigation Management'],
-      services: ['Kinnow Pruning', 'Fruit Nursery Grafting', 'Drip Tube Installation'],
+      services: [
+        'Kinnow Pruning',
+        'Fruit Nursery Grafting',
+        'Drip Tube Installation'
+      ],
       availability: true,
       rating: 5.0,
       reviewsCount: 52,
@@ -143,7 +168,11 @@ class FarmerService {
       address: 'Yazman Road, Bahawalpur',
       experienceYears: 7,
       skills: ['Tree Plantation', 'Irrigation Management', 'Farm Maintenance'],
-      services: ['Boundary Tree Planting', 'Tube-well Operations', 'Land Clearing'],
+      services: [
+        'Boundary Tree Planting',
+        'Tube-well Operations',
+        'Land Clearing'
+      ],
       availability: true,
       rating: 4.7,
       reviewsCount: 18,
@@ -174,34 +203,61 @@ class FarmerService {
   ];
 
   Future<List<Farmer>> getFarmers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_customFarmersKey) ?? [];
-    final customFarmers = customRaw.map((e) {
-      return Farmer.fromJson(jsonDecode(e) as Map<String, dynamic>);
-    }).toList();
-
-    return [...customFarmers, ..._sampleFarmers];
+    await _ensureInitialized();
+    return _dao.getFarmers();
   }
 
   Future<void> addFarmer(Farmer farmer) async {
-    final prefs = await SharedPreferences.getInstance();
-    final customRaw = prefs.getStringList(_customFarmersKey) ?? [];
-    customRaw.insert(0, jsonEncode(farmer.toJson()));
-    await prefs.setStringList(_customFarmersKey, customRaw);
+    await _ensureInitialized();
+    await _dao.addFarmer(farmer);
   }
 
   Future<void> submitHiringRequest(HiringRequest request) async {
-    final prefs = await SharedPreferences.getInstance();
-    final existing = prefs.getStringList(_hiringRequestsKey) ?? [];
-    existing.insert(0, jsonEncode(request.toJson()));
-    await prefs.setStringList(_hiringRequestsKey, existing);
+    await _ensureInitialized();
+    await _dao.submitHiringRequest(request);
   }
 
   Future<List<HiringRequest>> getHiringRequests() async {
+    await _ensureInitialized();
+    return _dao.getHiringRequests();
+  }
+
+  Future<void> close() => _dao.close();
+
+  Future<void> _ensureInitialized() async {
+    final pending = _initializing;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+
+    final initialization = _initializeDatabase();
+    _initializing = initialization;
+    try {
+      await initialization;
+    } catch (_) {
+      _initializing = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _initializeDatabase() async {
     final prefs = await SharedPreferences.getInstance();
-    final existing = prefs.getStringList(_hiringRequestsKey) ?? [];
-    return existing
-        .map((e) => HiringRequest.fromJson(jsonDecode(e) as Map<String, dynamic>))
+    final farmers = (prefs.getStringList(_customFarmersKey) ?? [])
+        .map((raw) => Farmer.fromJson(
+              jsonDecode(raw) as Map<String, dynamic>,
+            ))
         .toList();
+    final requests = (prefs.getStringList(_hiringRequestsKey) ?? [])
+        .map((e) =>
+            HiringRequest.fromJson(jsonDecode(e) as Map<String, dynamic>))
+        .toList();
+    await _dao.initializeFarmers(
+      seedFarmers: _sampleFarmers,
+      legacyFarmers: farmers,
+      legacyRequests: requests,
+    );
+    await prefs.remove(_customFarmersKey);
+    await prefs.remove(_hiringRequestsKey);
   }
 }

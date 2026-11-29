@@ -20,8 +20,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/sqlite_test_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeSqliteForTests('plant-recommendation-ui'));
 
   group('PlantRepository and PlantRecommendationService', () {
     final service = PlantRecommendationService();
@@ -58,7 +61,7 @@ void main() {
       expect(PlantRepository.decodeCsvBytes(bytes), 'Devil’s Ivy');
     });
 
-    test('exactly filters sunlight and care without scoring or result caps',
+    test('returns more than five unique plants matching sunlight and care',
         () async {
       final plants = await PlantRepository().getPlants();
       final results = service.recommend(
@@ -272,6 +275,7 @@ void main() {
         'password123',
       );
       await auth.continueAsGuest();
+      await prepareDatabaseForWidgetTest(tester);
 
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1;
