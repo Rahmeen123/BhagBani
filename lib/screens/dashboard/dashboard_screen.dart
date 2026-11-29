@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../features/plant_recommendation/screens/plant_health_intro_screen.dart';
 import '../../features/plant_recommendation/screens/plant_intro_screen.dart';
 import '../../features/crop_recommendation/screens/crop_recommendation_intro_screen.dart';
 import '../../features/satellite_analysis/screens/land_analysis_screen.dart';
@@ -392,8 +393,7 @@ class _HomeTab extends StatelessWidget {
                 iconColor: AppColors.gardenAccent,
                 onTap: () => _openProtected(
                   context,
-                  (_) =>
-                      const ComingSoonScreen(feature: 'Plant Health Analysis'),
+                  (_) => const PlantHealthIntroScreen(),
                 ),
               ),
             ],

@@ -3,8 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../widgets/primary_button.dart';
 import '../models/plant_recommendation.dart';
-import '../screens/plant_health_result_screen.dart';
-import 'plant_health_image_picker.dart';
+import '../screens/plant_health_upload_screen.dart';
 
 class PlantHealthActionButton extends StatelessWidget {
   const PlantHealthActionButton({
@@ -16,15 +15,12 @@ class PlantHealthActionButton extends StatelessWidget {
   final PlantRecommendation recommendation;
   final ImagePicker? picker;
 
-  Future<void> _openPicker(BuildContext context) async {
-    final file = await PlantHealthImagePicker(picker: picker).pick(context);
-    if (file == null || !context.mounted) return;
-
-    await Navigator.of(context).push<void>(
+  void _openUpload(BuildContext context) {
+    Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => PlantHealthResultScreen(
+        builder: (_) => PlantHealthUploadScreen(
           plant: recommendation.plant,
-          image: file,
+          picker: picker,
         ),
       ),
     );
@@ -38,7 +34,7 @@ class PlantHealthActionButton extends StatelessWidget {
       icon: Icons.health_and_safety_outlined,
       height: 44,
       borderRadius: 14,
-      onPressed: () => _openPicker(context),
+      onPressed: () => _openUpload(context),
     );
   }
 }
