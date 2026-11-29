@@ -32,6 +32,14 @@ class PlantHealthImagePicker {
     );
     if (source == null || !context.mounted) return null;
 
+    return pickFromSource(context, source);
+  }
+
+  Future<XFile?> pickFromSource(
+    BuildContext context,
+    ImageSource source,
+  ) async {
+    if (!context.mounted) return null;
     try {
       return await (picker ?? ImagePicker()).pickImage(
         source: source,

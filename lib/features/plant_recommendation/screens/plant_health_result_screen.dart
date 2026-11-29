@@ -16,11 +16,13 @@ class PlantHealthResultScreen extends StatefulWidget {
     super.key,
     required this.plant,
     required this.image,
+    this.apiPlantName,
     PlantHealthApiService? service,
   }) : service = service ?? PlantHealthApiService();
 
   final Plant plant;
   final XFile image;
+  final String? apiPlantName;
   final PlantHealthApiService service;
 
   @override
@@ -41,7 +43,7 @@ class _PlantHealthResultScreenState extends State<PlantHealthResultScreen> {
 
   Future<PlantHealthAnalysis> _runAnalysis() => widget.service.analyze(
         image: widget.image,
-        plantName: widget.plant.name,
+        plantName: widget.apiPlantName ?? widget.plant.name,
       );
 
   void _retry() {
@@ -56,6 +58,7 @@ class _PlantHealthResultScreenState extends State<PlantHealthResultScreen> {
         builder: (_) => PlantHealthResultScreen(
           plant: widget.plant,
           image: image,
+          apiPlantName: widget.apiPlantName,
           service: widget.service,
         ),
       ),
