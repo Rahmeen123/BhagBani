@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/land.dart';
 import '../../providers/auth_scope.dart';
@@ -96,7 +97,10 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
   Future<void> _continueToBoundarySelection() async {
     final user = AuthScope.of(context).profile;
     if (user == null || user.isGuest) {
-      await requireCommunityLogin(context, actionName: 'offer your land');
+      await requireCommunityLogin(
+        context,
+        actionName: context.tr('offer your land'),
+      );
       return;
     }
     if (!_form.currentState!.validate()) return;
@@ -132,7 +136,9 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: Text(widget.land == null ? 'Offer Land' : 'Edit Listing'),
+        title: Text(
+          context.tr(widget.land == null ? 'Offer Land' : 'Edit Listing'),
+        ),
       ),
       body: Form(
         key: _form,
@@ -157,9 +163,11 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.land == null
-                              ? 'Find Farmers for Your Land'
-                              : 'Update Your Land Listing',
+                          context.tr(
+                            widget.land == null
+                                ? 'Find Farmers for Your Land'
+                                : 'Update Your Land Listing',
+                          ),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -167,8 +175,10 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        const Text(
-                          'List your available acreage, water resources, and partnership terms to connect with experienced growers.',
+                        Text(
+                          context.tr(
+                            'List your available acreage, water resources, and partnership terms to connect with experienced growers.',
+                          ),
                           style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.muted,
@@ -183,59 +193,66 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
             const SizedBox(height: 20),
 
             // Listing Title
-            _label('Listing Title'),
+            _label(context, 'Listing Title'),
             TextFormField(
               controller: _titleController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 15 Acres Agricultural Land for Wheat & Cotton',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'e.g. 15 Acres Agricultural Land for Wheat & Cotton',
+                ),
                 prefixIcon: Icon(Icons.title_rounded, color: AppColors.muted),
               ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Enter a title' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter a title')
+                  : null,
             ),
             const SizedBox(height: 18),
 
             // Location
-            _label('Land Location / District / Tehsil'),
+            _label(context, 'Land Location / District / Tehsil'),
             TextFormField(
               controller: _locationController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Near Raiwind Road, Lahore',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Near Raiwind Road, Lahore'),
                 prefixIcon:
                     Icon(Icons.location_on_outlined, color: AppColors.muted),
               ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Enter land location' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter land location')
+                  : null,
             ),
             const SizedBox(height: 18),
 
             // Acreage & Area Unit
-            _label('Land Area'),
+            _label(context, 'Land Area'),
             TextFormField(
               controller: _acreageController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                hintText: 'e.g. 12',
-                prefixIcon:
-                    const Icon(Icons.square_foot_rounded, color: AppColors.muted),
-                suffixText: _selectedAreaUnit,
+                hintText: context.tr('e.g. 12'),
+                prefixIcon: const Icon(Icons.square_foot_rounded,
+                    color: AppColors.muted),
+                suffixText: context.tr(_selectedAreaUnit),
               ),
               validator: (v) {
                 final area = double.tryParse(v?.trim() ?? '');
-                if (area == null || area <= 0) return 'Enter a valid area';
+                if (area == null || area <= 0) {
+                  return context.tr('Enter a valid area');
+                }
                 return null;
               },
             ),
             const SizedBox(height: 12),
 
-            _label('Area Unit'),
+            _label(context, 'Area Unit'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: _areaUnits.map((unit) {
                 final isSelected = _selectedAreaUnit == unit;
                 return ChoiceChip(
-                  label: Text(unit),
+                  label: Text(context.tr(unit)),
                   selected: isSelected,
                   selectedColor: AppColors.farmAccent,
                   backgroundColor: AppColors.white,
@@ -258,25 +275,25 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
             ),
             const SizedBox(height: 20),
 
-            _label('Soil Type (Optional)'),
+            _label(context, 'Soil Type (Optional)'),
             TextFormField(
               controller: _soilTypeController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Loamy, alluvial, sandy',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Loamy, alluvial, sandy'),
                 prefixIcon: Icon(Icons.terrain_rounded, color: AppColors.muted),
               ),
             ),
             const SizedBox(height: 18),
 
-            _label('Preferred Crop'),
+            _label(context, 'Preferred Crop'),
             TextFormField(
               controller: _cropController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Wheat, rice, vegetables',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Wheat, rice, vegetables'),
                 prefixIcon: Icon(Icons.grass_rounded, color: AppColors.muted),
               ),
               validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Enter a preferred crop'
+                  ? context.tr('Enter a preferred crop')
                   : null,
             ),
             const SizedBox(height: 18),
@@ -289,38 +306,45 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.borderLight),
               ),
-              child: SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Irrigation Available',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.dark,
+              child: Material(
+                color: Colors.transparent,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    context.tr('Irrigation Available'),
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.dark,
+                    ),
                   ),
+                  subtitle: Text(
+                    context.tr(
+                      _irrigationAvailable
+                          ? 'Irrigation water source is available'
+                          : 'Rainfed / no active irrigation',
+                    ),
+                    style:
+                        const TextStyle(fontSize: 12, color: AppColors.muted),
+                  ),
+                  value: _irrigationAvailable,
+                  activeColor: AppColors.farmAccent,
+                  onChanged: (val) =>
+                      setState(() => _irrigationAvailable = val),
                 ),
-                subtitle: Text(
-                  _irrigationAvailable
-                      ? 'Irrigation water source is available'
-                      : 'Rainfed / no active irrigation',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                ),
-                value: _irrigationAvailable,
-                activeColor: AppColors.farmAccent,
-                onChanged: (val) => setState(() => _irrigationAvailable = val),
               ),
             ),
             const SizedBox(height: 18),
 
             // Water Source Selection
-            _label('Primary Water Source'),
+            _label(context, 'Primary Water Source'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: _waterSources.map((source) {
                 final isSelected = _selectedWaterSource == source;
                 return ChoiceChip(
-                  label: Text(source),
+                  label: Text(context.tr(source)),
                   selected: isSelected,
                   selectedColor: AppColors.farmAccent,
                   backgroundColor: AppColors.white,
@@ -344,14 +368,14 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
             const SizedBox(height: 20),
 
             // Partnership Type Selection
-            _label('Partnership / Service Model'),
+            _label(context, 'Partnership / Service Model'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: _partnershipTypes.map((type) {
                 final isSelected = _selectedPartnership == type;
                 return ChoiceChip(
-                  label: Text(type),
+                  label: Text(context.tr(type)),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   backgroundColor: AppColors.white,
@@ -375,17 +399,18 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
             const SizedBox(height: 20),
 
             // Description
-            _label('Land Details & Soil Condition'),
+            _label(context, 'Land Details & Soil Condition'),
             TextFormField(
               controller: _descriptionController,
               maxLines: 4,
-              decoration: const InputDecoration(
-                hintText:
-                    'Describe soil quality, current standing crops (if any), electricity availability, tractor access, or specific requirements…',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'Describe soil quality, current standing crops (if any), electricity availability, tractor access, or specific requirements…',
+                ),
                 alignLabelWithHint: true,
               ),
               validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Please describe your land'
+                  ? context.tr('Please describe your land')
                   : null,
             ),
             const SizedBox(height: 28),
@@ -402,10 +427,10 @@ class _OfferLandScreenState extends State<OfferLandScreen> {
     );
   }
 
-  Widget _label(String text) => Padding(
+  Widget _label(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(
-          text,
+          context.tr(text),
           style: const TextStyle(
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
@@ -430,7 +455,7 @@ class OfferLandLandingScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Offer a Land'),
+        title: Text(context.tr('Offer a Land')),
       ),
       body: SafeArea(
         child: ListView(
@@ -481,8 +506,8 @@ class OfferLandLandingScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Offer Farmland',
+                      Text(
+                        context.tr('Offer Farmland'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 23,
@@ -491,8 +516,10 @@ class OfferLandLandingScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Publish your agricultural land with farm boundaries and direct contact details for interested farmers.',
+                      Text(
+                        context.tr(
+                          'Publish your agricultural land with farm boundaries and direct contact details for interested farmers.',
+                        ),
                         style: TextStyle(
                           color: AppColors.sageLight,
                           fontSize: 13.5,
@@ -506,8 +533,8 @@ class OfferLandLandingScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            const Text(
-              'Offer a Land',
+            Text(
+              context.tr('Offer a Land'),
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -531,7 +558,7 @@ class OfferLandLandingScreen extends StatelessWidget {
                 if (isGuest) {
                   await requireCommunityLogin(
                     context,
-                    actionName: 'offer your land',
+                    actionName: context.tr('offer your land'),
                   );
                   return;
                 }
@@ -560,7 +587,7 @@ class OfferLandLandingScreen extends StatelessWidget {
                 if (isGuest) {
                   await requireCommunityLogin(
                     context,
-                    actionName: 'view your land listings',
+                    actionName: context.tr('view your land listings'),
                   );
                   return;
                 }
@@ -624,7 +651,7 @@ class OfferLandLandingScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        context.tr(title),
                         style: const TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w700,
@@ -632,7 +659,7 @@ class OfferLandLandingScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        subtitle,
+                        context.tr(subtitle),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -646,7 +673,7 @@ class OfferLandLandingScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              description,
+              context.tr(description),
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.muted,
@@ -668,7 +695,7 @@ class OfferLandLandingScreen extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  buttonText,
+                  context.tr(buttonText),
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13.5,

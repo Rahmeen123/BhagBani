@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/localization/app_locale_controller.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../navigation/protected_feature_navigation.dart';
 import '../../providers/auth_scope.dart';
 import '../../widgets/primary_button.dart';
@@ -19,15 +21,20 @@ class ProfileScreen extends StatelessWidget {
     final auth = AuthScope.of(context);
     final user = auth.profile;
     final isGuest = auth.isGuest || (user?.isGuest ?? false);
-    final name = isGuest ? 'Guest User' : (user?.name ?? 'Farmer / Gardener');
-    final email = isGuest ? 'Browsing without an account' : (user?.email ?? '');
+    final localeController = AppLocaleScope.maybeOf(context);
+    final name = isGuest
+        ? context.tr('Guest User')
+        : (user?.name ?? context.tr('Farmer / Gardener'));
+    final email = isGuest
+        ? context.tr('Browsing without an account')
+        : (user?.email ?? '');
 
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('My Profile'),
+        title: Text(context.tr('My Profile')),
         actions: [
           if (!isGuest)
             IconButton(
@@ -119,7 +126,9 @@ class ProfileScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    isGuest ? 'Guest Access' : 'Verified Member',
+                    isGuest
+                        ? context.tr('Guest Access')
+                        : context.tr('Verified Member'),
                     style: TextStyle(
                       color: isGuest ? AppColors.farmAccent : AppColors.primary,
                       fontSize: 12,
@@ -145,13 +154,13 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.info_outline_rounded,
                           color: AppColors.farmAccent, size: 20),
                       SizedBox(width: 8),
                       Text(
-                        'Save your progress',
+                        context.tr('Save your progress'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -161,8 +170,10 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Create an account or sign in to save your land boundaries, plantation plans, and wishlist.',
+                  Text(
+                    context.tr(
+                      'Create an account or sign in to save your land boundaries, plantation plans, and wishlist.',
+                    ),
                     style: TextStyle(
                         fontSize: 12.5, color: AppColors.muted, height: 1.4),
                   ),
@@ -171,7 +182,7 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: PrimaryButton(
-                          label: 'Create Account',
+                          label: context.tr('Create Account'),
                           height: 42,
                           borderRadius: 14,
                           onPressed: () => Navigator.push(
@@ -184,7 +195,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: PrimaryButton(
-                          label: 'Log In',
+                          label: context.tr('Log In'),
                           outlined: true,
                           height: 42,
                           borderRadius: 14,
@@ -214,10 +225,10 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _detailTile(
                   icon: Icons.phone_outlined,
-                  label: 'Phone number',
+                  label: context.tr('Phone number'),
                   value: isGuest
-                      ? 'Add phone after sign up'
-                      : (user?.phone ?? 'Not set'),
+                      ? context.tr('Add phone after sign up')
+                      : (user?.phone ?? context.tr('Not set')),
                   tint: AppColors.nurseryTint,
                   accent: AppColors.primary,
                   showDivider: true,
@@ -225,7 +236,7 @@ class ProfileScreen extends StatelessWidget {
                 if (!isGuest && (user?.whatsappNumber.isNotEmpty ?? false))
                   _detailTile(
                     icon: Icons.chat_outlined,
-                    label: 'WhatsApp number',
+                    label: context.tr('WhatsApp number'),
                     value: user!.whatsappNumber,
                     tint: AppColors.soft,
                     accent: AppColors.secondary,
@@ -233,16 +244,35 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 _detailTile(
                   icon: Icons.location_on_outlined,
-                  label: 'Location',
-                  value: isGuest ? 'Pakistan' : (user?.location ?? 'Not set'),
+                  label: context.tr('Location'),
+                  value: isGuest
+                      ? context.tr('Pakistan')
+                      : (user?.location ?? context.tr('Not set')),
                   tint: AppColors.communityTint,
                   accent: AppColors.communityAccent,
                   showDivider: true,
                 ),
+                _detailTile(
+                  icon: Icons.language_rounded,
+                  label: context.tr('Language'),
+                  value: context.tr(
+                    (localeController?.isUrdu ??
+                            Localizations.localeOf(context).languageCode ==
+                                'ur')
+                        ? 'اردو'
+                        : 'English',
+                  ),
+                  tint: AppColors.soft,
+                  accent: AppColors.primary,
+                  showDivider: true,
+                  onTap: localeController == null
+                      ? null
+                      : () => _showLanguageSelector(context),
+                ),
                 if (!isGuest && (user?.address.isNotEmpty ?? false))
                   _detailTile(
                     icon: Icons.home_outlined,
-                    label: 'Address',
+                    label: context.tr('Address'),
                     value: user!.address,
                     tint: AppColors.farmTint,
                     accent: AppColors.farmAccent,
@@ -250,8 +280,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 _detailTile(
                   icon: Icons.receipt_long_rounded,
-                  label: 'My Plant Orders',
-                  value: 'Track your plant pickup orders',
+                  label: context.tr('My Plant Orders'),
+                  value: context.tr('Track your plant pickup orders'),
                   tint: AppColors.gardenTint,
                   accent: AppColors.gardenAccent,
                   showDivider: true,
@@ -264,8 +294,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 _detailTile(
                   icon: Icons.favorite_rounded,
-                  label: 'My Wishlist',
-                  value: 'Plants you saved for later',
+                  label: context.tr('My Wishlist'),
+                  value: context.tr('Plants you saved for later'),
                   tint: const Color(0xFFFFEBEE),
                   accent: const Color(0xFFE53935),
                   showDivider: true,
@@ -278,8 +308,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 _detailTile(
                   icon: Icons.menu_book_outlined,
-                  label: 'Help & Guides',
-                  value: 'How Baghbani works & farming tips',
+                  label: context.tr('Help & Guides'),
+                  value: context.tr('How Baghbani works & farming tips'),
                   tint: AppColors.gardenTint,
                   accent: AppColors.gardenAccent,
                   showDivider: true,
@@ -291,8 +321,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 _detailTile(
                   icon: Icons.notifications_none_rounded,
-                  label: 'Notifications',
-                  value: 'App alerts and season updates',
+                  label: context.tr('Notifications'),
+                  value: context.tr('App alerts and season updates'),
                   tint: AppColors.farmTint,
                   accent: AppColors.farmAccent,
                   onTap: () => Navigator.push(
@@ -309,7 +339,7 @@ class ProfileScreen extends StatelessWidget {
           // Action Buttons
           if (!isGuest) ...[
             PrimaryButton(
-              label: 'Edit Profile',
+              label: context.tr('Edit Profile'),
               icon: Icons.edit_outlined,
               outlined: true,
               onPressed: () => Navigator.push(
@@ -321,7 +351,9 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           PrimaryButton(
-            label: isGuest ? 'Exit Guest Mode' : 'Sign out',
+            label: isGuest
+                ? context.tr('Exit Guest Mode')
+                : context.tr('Sign out'),
             icon: Icons.logout_rounded,
             outlined: true,
             onPressed: () async {
@@ -337,6 +369,37 @@ class ProfileScreen extends StatelessWidget {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  void _showLanguageSelector(BuildContext context) {
+    final localeController = AppLocaleScope.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('Language')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final language in const [
+              ('en', 'English'),
+              ('ur', 'اردو'),
+            ])
+              RadioListTile<String>(
+                value: language.$1,
+                groupValue: localeController.locale.languageCode,
+                title: Text(language.$2),
+                onChanged: (value) async {
+                  if (value == null) return;
+                  await localeController.setLanguage(value);
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop();
+                  }
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/land_coordinate.dart';
 import '../../../utils/land_geometry.dart';
@@ -55,7 +56,8 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
   int _selectionRequest = 0;
 
   double get _measuredAcres => LandGeometry.areaAcres(_points);
-  double? get _manualAcres => double.tryParse(_manualAreaController.text.trim());
+  double? get _manualAcres =>
+      double.tryParse(_manualAreaController.text.trim());
 
   LandCoordinate? get _activeCenter {
     if (_inputMode == _InputMode.map) {
@@ -203,7 +205,8 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
   Future<void> _searchAddress({bool openMapAfter = false}) async {
     final query = _searchController.text.trim();
     if (query.isEmpty) {
-      setState(() => _error = 'Please enter a city, village, or district name.');
+      setState(
+          () => _error = 'Please enter a city, village, or district name.');
       return;
     }
     _searchFocus.unfocus();
@@ -280,29 +283,29 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
     super.dispose();
   }
 
-  String _formatAreaText(double acres) {
+  String _formatAreaText(BuildContext context, double acres) {
     final kanals = acres * 8.0;
     if (acres < 0.125) {
       final marlas = acres * 160.0;
-      return '${acres.toStringAsFixed(3)} Acres (${marlas.toStringAsFixed(1)} Marlas)';
+      return '${acres.toStringAsFixed(3)} ${context.tr('Acres')} (${marlas.toStringAsFixed(1)} ${context.tr('Marlas')})';
     }
-    return '${acres.toStringAsFixed(2)} Acres (${kanals.toStringAsFixed(1)} Kanals)';
+    return '${acres.toStringAsFixed(2)} ${context.tr('Acres')} (${kanals.toStringAsFixed(1)} ${context.tr('Kanals')})';
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.cream,
         appBar: AppBar(
-          title: const Text('Select Farm Land'),
+          title: Text(context.tr('Select Farm Land')),
           actions: [
             if (_inputMode == _InputMode.map && _points.isNotEmpty) ...[
               IconButton(
-                tooltip: 'Undo last point',
+                tooltip: context.tr('Undo last point'),
                 onPressed: _undoLastPoint,
                 icon: const Icon(Icons.undo_rounded),
               ),
               IconButton(
-                tooltip: 'Clear points',
+                tooltip: context.tr('Clear points'),
                 onPressed: _clearPoints,
                 icon: const Icon(Icons.delete_outline_rounded),
               ),
@@ -371,7 +374,7 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                               child: Text(
                                 _points.length < 3
                                     ? '${_points.length} point${_points.length == 1 ? '' : 's'} placed · Tap ${3 - _points.length} more corner${3 - _points.length == 1 ? '' : 's'} (e.g. 4 corners)'
-                                    : '${_points.length} points · ${_formatAreaText(_measuredAcres)}',
+                                    : '${_points.length} ${context.tr('points')} · ${_formatAreaText(context, _measuredAcres)}',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -394,8 +397,8 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Enter your farm location',
+                        Text(
+                          context.tr('Enter your farm location'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -403,8 +406,10 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'Search city, village, or district name (you can also mark 4 corners on the map afterwards)',
+                        Text(
+                          context.tr(
+                            'Search city, village, or district name (you can also mark 4 corners on the map afterwards)',
+                          ),
                           style: TextStyle(
                             fontSize: 13,
                             color: AppColors.muted,
@@ -420,8 +425,9 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                                 textInputAction: TextInputAction.search,
                                 onSubmitted: (_) => _searchAddress(),
                                 decoration: InputDecoration(
-                                  hintText:
-                                      'e.g. Lahore, Faisalabad, Multan…',
+                                  hintText: context.tr(
+                                    'e.g. Lahore, Faisalabad, Multan…',
+                                  ),
                                   prefixIcon: const Icon(
                                     Icons.search_rounded,
                                     color: AppColors.muted,
@@ -458,8 +464,9 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                             SizedBox(
                               height: 52,
                               child: ElevatedButton(
-                                onPressed:
-                                    _isGeocoding ? null : () => _searchAddress(),
+                                onPressed: _isGeocoding
+                                    ? null
+                                    : () => _searchAddress(),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
@@ -479,7 +486,7 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                                           color: Colors.white,
                                         ),
                                       )
-                                    : const Text('Search'),
+                                    : Text(context.tr('Search')),
                               ),
                             ),
                           ],
@@ -491,7 +498,9 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                             decimal: true,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Land area in Acres (optional, e.g. 2.5)',
+                            hintText: context.tr(
+                              'Land area in Acres (optional, e.g. 2.5)',
+                            ),
                             prefixIcon: const Icon(
                               Icons.square_foot_rounded,
                               color: AppColors.muted,
@@ -528,8 +537,10 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                           OutlinedButton.icon(
                             onPressed: _openMapAtManualLocation,
                             icon: const Icon(Icons.pentagon_outlined),
-                            label: const Text(
-                              'Mark 4 Boundary Points on Satellite Map',
+                            label: Text(
+                              context.tr(
+                                'Mark 4 Boundary Points on Satellite Map',
+                              ),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
@@ -553,7 +564,7 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  _error!,
+                                  context.tr(_error!),
                                   style: const TextStyle(
                                     color: Color(0xFFB3261E),
                                     fontSize: 12,
@@ -632,8 +643,8 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                                 Text(
                                   _inputMode == _InputMode.map &&
                                           _points.length >= 3
-                                      ? 'Selected land · ${_formatAreaText(_measuredAcres)}'
-                                      : 'Farm location',
+                                      ? '${context.tr('Selected land')} · ${_formatAreaText(context, _measuredAcres)}'
+                                      : context.tr('Farm location'),
                                   style: const TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
@@ -642,16 +653,20 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 if (_isGeocoding || _isLocating)
-                                  const Text(
-                                    'Finding location…',
+                                  Text(
+                                    context.tr('Finding location…'),
                                     style: TextStyle(color: AppColors.dark),
                                   )
                                 else
                                   Text(
                                     _activeAddress ??
                                         (_inputMode == _InputMode.map
-                                            ? 'Tap 3+ corner points (e.g. 4 corners) on the map to measure your land'
-                                            : 'Search a city or village above'),
+                                            ? context.tr(
+                                                'Tap 3+ corner points (e.g. 4 corners) on the map to measure your land',
+                                              )
+                                            : context.tr(
+                                                'Search a city or village above',
+                                              )),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -664,7 +679,7 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                                     _inputMode == _InputMode.map) ...[
                                   const SizedBox(height: 6),
                                   Text(
-                                    _error!,
+                                    context.tr(_error!),
                                     style: const TextStyle(
                                       color: Color(0xFFB3261E),
                                       fontSize: 12,
@@ -679,7 +694,7 @@ class _CropLocationScreenState extends State<CropLocationScreen> {
                     ),
                     const SizedBox(height: 12),
                     PrimaryButton(
-                      label: 'Analyze & Recommend Crops',
+                      label: context.tr('Analyze & Recommend Crops'),
                       icon: Icons.arrow_forward_rounded,
                       onPressed: _canContinue ? _continue : null,
                     ),
@@ -713,13 +728,13 @@ class _ModeTabBar extends StatelessWidget {
         child: Row(
           children: [
             _Tab(
-              label: 'Draw on Map',
+              label: context.tr('Draw on Map'),
               icon: Icons.pentagon_outlined,
               selected: mode == _InputMode.map,
               onTap: () => onModeChanged(_InputMode.map),
             ),
             _Tab(
-              label: 'Enter Manually',
+              label: context.tr('Enter Manually'),
               icon: Icons.edit_location_alt_rounded,
               selected: mode == _InputMode.manual,
               onTap: () => onModeChanged(_InputMode.manual),

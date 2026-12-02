@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/contact_information.dart';
 import '../../models/land_coordinate.dart';
@@ -54,16 +55,17 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
     final user = AuthScope.of(context).profile;
     final existing = widget.draft.existingLand;
 
-    _ownerNameController.text = existing?.ownerName ??
-        (user != null && !user.isGuest ? user.name : '');
+    _ownerNameController.text =
+        existing?.ownerName ?? (user != null && !user.isGuest ? user.name : '');
     _phoneController.text = existing?.ownerPhone.isNotEmpty == true
         ? existing!.ownerPhone
         : (user != null && !user.isGuest && user.phone != 'Not provided'
             ? user.phone
             : '');
-    _whatsappController.text = existing?.ownerContact.whatsappNumber.isNotEmpty == true
-        ? existing!.ownerContact.whatsappNumber
-        : (user != null && !user.isGuest ? user.whatsappNumber : '');
+    _whatsappController.text =
+        existing?.ownerContact.whatsappNumber.isNotEmpty == true
+            ? existing!.ownerContact.whatsappNumber
+            : (user != null && !user.isGuest ? user.whatsappNumber : '');
     _addressController.text = existing?.ownerAddress.isNotEmpty == true
         ? existing!.ownerAddress
         : (widget.resolvedAddress.trim().isNotEmpty
@@ -162,7 +164,11 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not publish land listing: $error')),
+        SnackBar(
+          content: Text(
+            '${context.tr('Could not publish land listing:')} $error',
+          ),
+        ),
       );
       return;
     }
@@ -195,8 +201,8 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
             const SizedBox(height: 18),
             Text(
               widget.draft.existingLand == null
-                  ? 'Land Listed Successfully!'
-                  : 'Listing Updated Successfully!',
+                  ? context.tr('Land Listed Successfully!')
+                  : context.tr('Listing Updated Successfully!'),
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -207,8 +213,17 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
             const SizedBox(height: 8),
             Text(
               widget.draft.existingLand == null
-                  ? 'Your farm boundary (${LandGeometry.formatAcres(widget.calculatedAreaAcres)}) and contact details are now visible to farmers in Find Land.'
-                  : 'Your farm boundary, land details, and contact information have been updated.',
+                  ? context
+                      .tr(
+                        'Your farm boundary ({area}) and contact details are now visible to farmers in Find Land.',
+                      )
+                      .replaceAll(
+                        '{area}',
+                        LandGeometry.formatAcres(widget.calculatedAreaAcres),
+                      )
+                  : context.tr(
+                      'Your farm boundary, land details, and contact information have been updated.',
+                    ),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13.5,
@@ -218,7 +233,7 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
             ),
             const SizedBox(height: 22),
             PrimaryButton(
-              label: 'Done',
+              label: context.tr('Done'),
               onPressed: () {
                 Navigator.pop(context); // close dialog
                 if (widget.draft.existingLand != null) {
@@ -252,7 +267,7 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Add Contact Information'),
+        title: Text(context.tr('Add Contact Information')),
       ),
       body: Form(
         key: _formKey,
@@ -270,13 +285,13 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.satellite_alt_rounded,
                           color: AppColors.farmAccent, size: 20),
                       SizedBox(width: 8),
                       Text(
-                        'Selected Farm Boundary',
+                        context.tr('Selected Farm Boundary'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -290,14 +305,14 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
                     children: [
                       Expanded(
                         child: _summaryPill(
-                          'Boundary Points',
-                          '${widget.boundaryPoints.length} points',
+                          context.tr('Boundary Points'),
+                          '${widget.boundaryPoints.length} ${context.tr('points')}',
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: _summaryPill(
-                          'Calculated Area',
+                          context.tr('Calculated Area'),
                           LandGeometry.formatAcres(widget.calculatedAreaAcres),
                         ),
                       ),
@@ -308,8 +323,8 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
             ),
             const SizedBox(height: 20),
 
-            const Text(
-              'Owner Contact Details',
+            Text(
+              context.tr('Owner Contact Details'),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -317,65 +332,76 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Interested farmers in Find Land can call or message you directly using these details.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.4),
+            Text(
+              context.tr(
+                'Interested farmers in Find Land can call or message you directly using these details.',
+              ),
+              style: TextStyle(
+                  fontSize: 12.5, color: AppColors.muted, height: 1.4),
             ),
             const SizedBox(height: 16),
 
-            _fieldLabel('Owner Name'),
+            _fieldLabel(context, 'Owner Name'),
             TextFormField(
               controller: _ownerNameController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Chaudhry Riaz',
-                prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.muted),
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. Chaudhry Riaz'),
+                prefixIcon:
+                    Icon(Icons.person_outline_rounded, color: AppColors.muted),
               ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Enter owner name' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter owner name')
+                  : null,
             ),
             const SizedBox(height: 16),
 
-            _fieldLabel('Phone Number'),
+            _fieldLabel(context, 'Phone Number'),
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 0300 1234567',
+              decoration: InputDecoration(
+                hintText: context.tr('e.g. 0300 1234567'),
                 prefixIcon: Icon(Icons.phone_outlined, color: AppColors.muted),
               ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Enter phone number' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter phone number')
+                  : null,
             ),
             const SizedBox(height: 16),
 
-            _fieldLabel('WhatsApp Number (Optional)'),
+            _fieldLabel(context, 'WhatsApp Number (Optional)'),
             TextFormField(
               controller: _whatsappController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 0300 1234567 (defaults to phone if empty)',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'e.g. 0300 1234567 (defaults to phone if empty)',
+                ),
                 prefixIcon: Icon(Icons.chat_outlined, color: AppColors.muted),
               ),
             ),
             const SizedBox(height: 16),
 
-            _fieldLabel('Address'),
+            _fieldLabel(context, 'Address'),
             TextFormField(
               controller: _addressController,
               maxLines: 2,
-              decoration: const InputDecoration(
-                hintText: 'Village, Chak, or Road address for visiting the land',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'Village, Chak, or Road address for visiting the land',
+                ),
                 prefixIcon: Icon(Icons.home_outlined, color: AppColors.muted),
               ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Enter address' : null,
+              validator: (v) => v == null || v.trim().isEmpty
+                  ? context.tr('Enter address')
+                  : null,
             ),
             const SizedBox(height: 28),
 
             PrimaryButton(
               label: widget.draft.existingLand == null
-                  ? 'Publish Land'
-                  : 'Save & Update Listing',
+                  ? context.tr('Publish Land')
+                  : context.tr('Save & Update Listing'),
               icon: Icons.check_circle_rounded,
               busy: _isSaving,
               onPressed: _isSaving ? null : _publishLand,
@@ -386,10 +412,10 @@ class _LandContactInfoScreenState extends State<LandContactInfoScreen> {
     );
   }
 
-  Widget _fieldLabel(String text) => Padding(
+  Widget _fieldLabel(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(
-          text,
+          context.tr(text),
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,

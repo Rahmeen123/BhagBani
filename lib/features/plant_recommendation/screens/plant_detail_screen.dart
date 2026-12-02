@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/plant_recommendation.dart';
 import '../services/plant_recommendation_service.dart';
@@ -18,7 +19,7 @@ class PlantDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final plant = recommendation.plant;
     return PlantScreenScaffold(
-      title: 'Plant Details',
+      title: context.tr('Plant Details'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
@@ -66,8 +67,8 @@ class PlantDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Growing Requirements',
+                Text(
+                  context.tr('Growing Requirements'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -76,41 +77,47 @@ class PlantDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 if (plant.healthSupported) ...[
-                  _DetailRow(label: 'Plant Name', value: plant.name),
                   _DetailRow(
-                    label: 'Common / Easy Name',
+                    label: context.tr('Plant Name'),
+                    value: plant.name,
+                  ),
+                  _DetailRow(
+                    label: context.tr('Common / Easy Name'),
                     value: recommendation.easyName,
                   ),
                   _DetailRow(
-                    label: 'Urdu Name (اردو نام)',
+                    label: context.tr('Urdu Name'),
                     value: recommendation.urduName,
                   ),
                   _DetailRow(
-                    label: 'Growth Type',
+                    label: context.tr('Growth Type'),
                     value: PlantRecommendationService.formatGrowthLabel(
                       plant.growth,
                     ),
                   ),
                   _DetailRow(
-                    label: 'Sunlight Requirement',
+                    label: context.tr('Sunlight Requirement'),
                     value: PlantRecommendationService.formatSunlightLabel(
                       plant.sunlight,
                     ),
                   ),
-                  _DetailRow(label: 'Care Level', value: plant.careLevel),
+                  _DetailRow(
+                    label: context.tr('Care Level'),
+                    value: plant.careLevel,
+                  ),
                 ],
                 _DetailRow(
-                  label: 'Soil Requirement',
+                  label: context.tr('Soil Requirement'),
                   value: PlantRecommendationService.formatSoilLabel(
                     plant.soil,
                   ),
                 ),
                 _DetailRow(
-                  label: 'Watering Requirement',
+                  label: context.tr('Watering Requirement'),
                   value: plant.watering,
                 ),
                 _DetailRow(
-                  label: 'Fertilization Type',
+                  label: context.tr('Fertilization Type'),
                   value: PlantRecommendationService.formatFertilizationLabel(
                     plant.fertilizationType,
                   ),
@@ -125,7 +132,7 @@ class PlantDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Icons.tips_and_updates_outlined,
@@ -134,7 +141,7 @@ class PlantDetailScreen extends StatelessWidget {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        'Care Tips',
+                        context.tr('Care Tips'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -170,7 +177,7 @@ class PlantDetailScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              recommendation.careTips[i],
+                              context.tr(recommendation.careTips[i]),
                               style: const TextStyle(
                                 fontSize: 13.5,
                                 color: AppColors.dark,
@@ -212,14 +219,14 @@ class _DetailRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                label,
+                context.tr(label),
                 style: const TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ),
             const SizedBox(width: 12),
             Flexible(
               child: Text(
-                value,
+                context.tr(value),
                 textAlign: TextAlign.end,
                 style: const TextStyle(
                   fontSize: 13,

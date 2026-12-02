@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/plant_recommendation/screens/plant_health_intro_screen.dart';
 import '../../features/plant_recommendation/screens/plant_intro_screen.dart';
@@ -65,29 +66,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
           elevation: 0,
           selectedIndex: _tab,
           onDestinationSelected: (value) => setState(() => _tab = value),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined, color: AppColors.muted),
               selectedIcon: Icon(Icons.home_rounded, color: AppColors.primary),
-              label: 'Home',
+              label: context.tr('Home'),
             ),
             NavigationDestination(
               icon: Icon(Icons.local_florist_outlined, color: AppColors.muted),
               selectedIcon:
                   Icon(Icons.local_florist_rounded, color: AppColors.primary),
-              label: 'Plants',
+              label: context.tr('Plants'),
             ),
             NavigationDestination(
               icon: Icon(Icons.groups_outlined, color: AppColors.muted),
               selectedIcon:
                   Icon(Icons.groups_rounded, color: AppColors.primary),
-              label: 'Community',
+              label: context.tr('Community'),
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded, color: AppColors.muted),
               selectedIcon:
                   Icon(Icons.person_rounded, color: AppColors.primary),
-              label: 'Profile',
+              label: context.tr('Profile'),
             ),
           ],
         ),
@@ -105,8 +106,9 @@ class _HomeTab extends StatelessWidget {
     final auth = AuthScope.of(context);
     final user = auth.profile;
     final isGuest = auth.isGuest || (user?.isGuest ?? false);
-    final displayName =
-        isGuest ? 'Guest' : (user?.name.split(' ').first ?? 'Gardener');
+    final displayName = isGuest
+        ? context.tr('Guest')
+        : (user?.name.split(' ').first ?? context.tr('Gardener'));
 
     return SafeArea(
       child: ListView(
@@ -119,8 +121,8 @@ class _HomeTab extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Good morning,',
+                  Text(
+                    context.tr('Good morning,'),
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.muted,
@@ -128,7 +130,7 @@ class _HomeTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Welcome, $displayName',
+                    '${context.tr('Welcome,')} $displayName',
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -176,9 +178,9 @@ class _HomeTab extends StatelessWidget {
                 const Icon(Icons.search_rounded,
                     color: AppColors.muted, size: 22),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Search plants, crops, nurseries…',
+                    context.tr('Search plants, crops, nurseries…'),
                     style: TextStyle(
                       color: AppColors.muted,
                       fontSize: 14,
@@ -224,8 +226,8 @@ class _HomeTab extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Plan your next harvest',
+                    Text(
+                      context.tr('Plan your next harvest'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -233,8 +235,10 @@ class _HomeTab extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Analyze your land with satellite insights and get tailored crop advice.',
+                    Text(
+                      context.tr(
+                        'Analyze your land with satellite insights and get tailored crop advice.',
+                      ),
                       style: TextStyle(
                         color: AppColors.sageLight,
                         fontSize: 13,
@@ -252,8 +256,8 @@ class _HomeTab extends StatelessWidget {
                           color: AppColors.sageLight,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Text(
-                          'Get started',
+                        child: Text(
+                          context.tr('Get started'),
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 14,
@@ -270,8 +274,8 @@ class _HomeTab extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Quick Actions Row matching Figma (node 3:823)
-          const Text(
-            'Quick actions',
+          Text(
+            context.tr('Quick actions'),
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -283,14 +287,14 @@ class _HomeTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _QuickActionTile(
-                label: 'Explore',
+                label: context.tr('Explore'),
                 icon: Icons.grid_view_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
                 onTap: () => _openComingSoon(context, 'Explore Baghbani'),
               ),
               _QuickActionTile(
-                label: 'Crops',
+                label: context.tr('Crops'),
                 icon: Icons.agriculture_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -300,14 +304,14 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               _QuickActionTile(
-                label: 'Plants',
+                label: context.tr('Plants'),
                 icon: Icons.local_florist_rounded,
                 tint: AppColors.gardenTint,
                 iconColor: AppColors.gardenAccent,
                 onTap: () => _openPlantRecommendation(context),
               ),
               _QuickActionTile(
-                label: 'Trees',
+                label: context.tr('Trees'),
                 icon: Icons.park_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -319,13 +323,13 @@ class _HomeTab extends StatelessWidget {
 
           // 🌾 FARM Section Card matching Figma (node 3:830)
           _SectionContainer(
-            title: 'Farm',
-            subtitle: 'Smart land & crop planning',
+            title: context.tr('Farm'),
+            subtitle: context.tr('Smart land & crop planning'),
             accentColor: AppColors.farmAccent,
             children: [
               FeatureRowTile(
-                title: 'Crop Recommendation',
-                subtitle: 'Match crops to your land & season',
+                title: context.tr('Crop Recommendation'),
+                subtitle: context.tr('Match crops to your land & season'),
                 icon: Icons.agriculture_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -336,8 +340,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Tree Recommendation',
-                subtitle: 'Choose trees suited for your climate',
+                title: context.tr('Tree Recommendation'),
+                subtitle: context.tr('Choose trees suited for your climate'),
                 icon: Icons.park_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -345,8 +349,8 @@ class _HomeTab extends StatelessWidget {
                 onTap: () => _openTreeRecommendation(context),
               ),
               FeatureRowTile(
-                title: 'Plantation Planning',
-                subtitle: 'Organize schedule and field layout',
+                title: context.tr('Plantation Planning'),
+                subtitle: context.tr('Organize schedule and field layout'),
                 icon: Icons.calendar_month_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -356,8 +360,9 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Land Analysis',
-                subtitle: 'Review vegetation within a farm boundary',
+                title: context.tr('Land Analysis'),
+                subtitle:
+                    context.tr('Review vegetation within a farm boundary'),
                 icon: Icons.satellite_alt_rounded,
                 tint: AppColors.soft,
                 iconColor: AppColors.primary,
@@ -372,13 +377,13 @@ class _HomeTab extends StatelessWidget {
 
           // 🏡 GARDEN Section Card matching Figma (node 3:838)
           _SectionContainer(
-            title: 'Garden',
-            subtitle: 'Care for your home garden',
+            title: context.tr('Garden'),
+            subtitle: context.tr('Care for your home garden'),
             accentColor: AppColors.gardenAccent,
             children: [
               FeatureRowTile(
-                title: 'Plant Recommendation',
-                subtitle: 'Find indoor and outdoor plants',
+                title: context.tr('Plant Recommendation'),
+                subtitle: context.tr('Find indoor and outdoor plants'),
                 icon: Icons.local_florist_rounded,
                 tint: AppColors.gardenTint,
                 iconColor: AppColors.gardenAccent,
@@ -386,8 +391,8 @@ class _HomeTab extends StatelessWidget {
                 onTap: () => _openPlantRecommendation(context),
               ),
               FeatureRowTile(
-                title: 'Plant Health Analysis',
-                subtitle: 'Diagnose leaf and stem symptoms',
+                title: context.tr('Plant Health Analysis'),
+                subtitle: context.tr('Diagnose leaf and stem symptoms'),
                 icon: Icons.health_and_safety_rounded,
                 tint: AppColors.gardenTint,
                 iconColor: AppColors.gardenAccent,
@@ -402,13 +407,13 @@ class _HomeTab extends StatelessWidget {
 
           // 🌱 NURSERY Section Card matching Figma (node 3:846)
           _SectionContainer(
-            title: 'Nursery',
-            subtitle: 'Find and buy healthy plants',
+            title: context.tr('Nursery'),
+            subtitle: context.tr('Find and buy healthy plants'),
             accentColor: AppColors.nurseryAccent,
             children: [
               FeatureRowTile(
-                title: 'Browse Plants',
-                subtitle: 'Explore full catalog with prices',
+                title: context.tr('Browse Plants'),
+                subtitle: context.tr('Explore full catalog with prices'),
                 icon: Icons.yard_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
@@ -421,8 +426,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Nearby Nurseries',
-                subtitle: 'Locate verified nurseries near you',
+                title: context.tr('Nearby Nurseries'),
+                subtitle: context.tr('Locate verified nurseries near you'),
                 icon: Icons.storefront_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
@@ -439,8 +444,8 @@ class _HomeTab extends StatelessWidget {
                 onOpenNursery: () => _openNursery(context),
               ),
               FeatureRowTile(
-                title: 'Wishlist',
-                subtitle: 'Save favorites for next season',
+                title: context.tr('Wishlist'),
+                subtitle: context.tr('Save favorites for next season'),
                 icon: Icons.favorite_border_rounded,
                 tint: AppColors.nurseryTint,
                 iconColor: AppColors.nurseryAccent,
@@ -455,13 +460,13 @@ class _HomeTab extends StatelessWidget {
 
           // 🤝 COMMUNITY Section Card matching Figma (node 3:854)
           _SectionContainer(
-            title: 'Community',
-            subtitle: 'Connect with farmers & landowners',
+            title: context.tr('Community'),
+            subtitle: context.tr('Connect with farmers & landowners'),
             accentColor: AppColors.communityAccent,
             children: [
               FeatureRowTile(
-                title: 'Hire Farmer',
-                subtitle: 'Find skilled farmers for your land',
+                title: context.tr('Hire Farmer'),
+                subtitle: context.tr('Find skilled farmers for your land'),
                 icon: Icons.groups_rounded,
                 tint: AppColors.communityTint,
                 iconColor: AppColors.communityAccent,
@@ -474,8 +479,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Become a Farmer',
-                subtitle: 'Offer your farming services',
+                title: context.tr('Become a Farmer'),
+                subtitle: context.tr('Offer your farming services'),
                 icon: Icons.person_add_alt_1_rounded,
                 tint: AppColors.soft,
                 iconColor: AppColors.primary,
@@ -486,8 +491,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Offer a Land',
-                subtitle: 'Add new land or manage listings',
+                title: context.tr('Offer a Land'),
+                subtitle: context.tr('Add new land or manage listings'),
                 icon: Icons.landscape_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -498,8 +503,8 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               FeatureRowTile(
-                title: 'Find Land',
-                subtitle: 'Browse available farmland',
+                title: context.tr('Find Land'),
+                subtitle: context.tr('Browse available farmland'),
                 icon: Icons.search_rounded,
                 tint: AppColors.farmTint,
                 iconColor: AppColors.farmAccent,
@@ -751,18 +756,18 @@ class _PlantsExploreTabState extends State<_PlantsExploreTab> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             // Header
-            const Text(
-              'Plants & Nurseries',
-              style: TextStyle(
+            Text(
+              context.tr('Plants & Nurseries'),
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
                 color: AppColors.dark,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Buy plants, find nurseries, grow your garden',
-              style: TextStyle(fontSize: 13.5, color: AppColors.muted),
+            Text(
+              context.tr('Buy plants, find nurseries, grow your garden'),
+              style: const TextStyle(fontSize: 13.5, color: AppColors.muted),
             ),
             const SizedBox(height: 20),
 
@@ -1043,7 +1048,7 @@ class _PlantsExploreTabState extends State<_PlantsExploreTab> {
                 Icon(icon, color: color, size: 22),
                 const SizedBox(height: 4),
                 Text(
-                  label,
+                  context.tr(label),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
@@ -1078,7 +1083,7 @@ class _PlantsExploreTabState extends State<_PlantsExploreTab> {
               Text(emoji, style: const TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Text(
-                category,
+                context.tr(category),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -1114,7 +1119,7 @@ class _CommunityExploreTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cream,
-      appBar: AppBar(title: const Text('Grower Community')),
+      appBar: AppBar(title: Text(context.tr('Grower Community'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
         children: [
@@ -1139,21 +1144,22 @@ class _CommunityExploreTab extends StatelessWidget {
                       color: AppColors.communityAccent, size: 28),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Agricultural Community',
-                        style: TextStyle(
+                        context.tr('Agricultural Community'),
+                        style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: AppColors.dark),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Connecting landowners, skilled farmers, and service providers across Pakistan.',
-                        style: TextStyle(
+                        context.tr(
+                            'Connecting landowners, skilled farmers, and service providers across Pakistan.'),
+                        style: const TextStyle(
                             fontSize: 12, color: AppColors.muted, height: 1.35),
                       ),
                     ],
@@ -1284,7 +1290,7 @@ class _CommunityExploreTab extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        context.tr(title),
                         style: const TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w700,
@@ -1292,7 +1298,7 @@ class _CommunityExploreTab extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        subtitle,
+                        context.tr(subtitle),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -1306,7 +1312,7 @@ class _CommunityExploreTab extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              description,
+              context.tr(description),
               style: const TextStyle(
                   fontSize: 13, color: AppColors.muted, height: 1.4),
             ),
@@ -1324,7 +1330,7 @@ class _CommunityExploreTab extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14)),
                 ),
                 child: Text(
-                  buttonText,
+                  context.tr(buttonText),
                   style: const TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 13.5),
                 ),

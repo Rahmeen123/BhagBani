@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/plant_preferences.dart';
@@ -25,9 +26,11 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
     if (_sunlight == null || _watering == null) {
       setState(() => _showValidationErrors = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Please choose your sunlight spot and care level to continue.',
+            context.tr(
+              'Please choose your sunlight spot and care level to continue.',
+            ),
           ),
           backgroundColor: AppColors.gardenAccent,
         ),
@@ -54,12 +57,12 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Plant Preferences',
+        title: context.tr('Plant Preferences'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            const Text(
-              'Tell us about your space',
+            Text(
+              context.tr('Tell us about your space'),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -67,8 +70,10 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'We will match home plants to your light and watering routine.',
+            Text(
+              context.tr(
+                'We will match home plants to your light and watering routine.',
+              ),
               style: TextStyle(
                 fontSize: 13.5,
                 color: AppColors.muted,
@@ -79,10 +84,10 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
 
             // 1. Sunlight (Required)
             _QuestionHeader(
-              question: 'Where will you place your plant?',
+              question: context.tr('Where will you place your plant?'),
               requiredField: true,
               hasError: _showValidationErrors && _sunlight == null,
-              errorText: 'Please select a sunlight option.',
+              errorText: context.tr('Please select a sunlight option.'),
             ),
             const SizedBox(height: 10),
             for (final option in SunlightPreference.values)
@@ -97,10 +102,10 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
 
             // 2. Watering Preference (Required)
             _QuestionHeader(
-              question: 'How much care can you provide?',
+              question: context.tr('How much care can you provide?'),
               requiredField: true,
               hasError: _showValidationErrors && _watering == null,
-              errorText: 'Please select a care level.',
+              errorText: context.tr('Please select a care level.'),
             ),
             const SizedBox(height: 10),
             for (final option in WateringPreference.values)
@@ -114,8 +119,8 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
             const SizedBox(height: 14),
 
             // 3. Soil Type (Optional)
-            const _QuestionHeader(
-              question: 'Do you know your soil type?',
+            _QuestionHeader(
+              question: context.tr('Do you know your soil type?'),
               requiredField: false,
             ),
             const SizedBox(height: 10),
@@ -123,7 +128,7 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
               children: [
                 Expanded(
                   child: _BinaryChoiceButton(
-                    label: 'Yes',
+                    label: context.tr('Yes'),
                     selected: _knowsSoil,
                     onTap: () => setState(() {
                       _knowsSoil = true;
@@ -134,7 +139,7 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _BinaryChoiceButton(
-                    label: 'No',
+                    label: context.tr('No'),
                     selected: !_knowsSoil,
                     onTap: () => setState(() {
                       _knowsSoil = false;
@@ -174,21 +179,21 @@ class _PlantPreferenceScreenState extends State<PlantPreferenceScreen> {
             const SizedBox(height: 22),
 
             // 4. Growth Preference (Optional)
-            const _QuestionHeader(
-              question: 'What type of growth do you prefer?',
+            _QuestionHeader(
+              question: context.tr('What type of growth do you prefer?'),
               requiredField: false,
             ),
             const SizedBox(height: 10),
             for (final option in GrowthPreference.values)
               PlantPreferenceOptionCard(
-                title: option.label,
+                title: context.tr(option.label),
                 selected: _growth == option,
                 onTap: () => setState(() => _growth = option),
               ),
             const SizedBox(height: 18),
 
             PrimaryButton(
-              label: 'Get Recommendations',
+              label: context.tr('Get Recommendations'),
               icon: Icons.auto_awesome_rounded,
               onPressed: _submit,
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/land.dart';
 import '../../services/land_service.dart';
@@ -59,10 +60,10 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
         appBar: AppBar(
           backgroundColor: AppColors.cream,
           elevation: 0,
-          title: const Text('My Land Listings'),
+          title: Text(context.tr('My Land Listings')),
           actions: [
             IconButton(
-              tooltip: 'Add New Land',
+              tooltip: context.tr('Add New Land'),
               icon: const Icon(Icons.add_circle_outline_rounded),
               onPressed: _addNewLand,
             ),
@@ -74,7 +75,7 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
             if (snapshot.hasError) {
               return _empty(
                 Icons.cloud_off_outlined,
-                'Could not load your listings',
+                context.tr('Could not load your listings'),
                 snapshot.error.toString(),
               );
             }
@@ -95,8 +96,8 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
                         size: 56,
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'No Land Listings Yet',
+                      Text(
+                        context.tr('No Land Listings Yet'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.dark,
@@ -105,8 +106,10 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Offer your land so experienced farmers can contact you directly.',
+                      Text(
+                        context.tr(
+                          'Offer your land so experienced farmers can contact you directly.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.muted,
@@ -116,7 +119,7 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
                       ),
                       const SizedBox(height: 20),
                       PrimaryButton(
-                        label: 'Add New Land',
+                        label: context.tr('Add New Land'),
                         icon: Icons.add_rounded,
                         onPressed: _addNewLand,
                       ),
@@ -198,7 +201,10 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
                 // 5. Status & Irrigation
                 Row(
                   children: [
-                    _statusChip(isClosed ? 'Closed' : 'Available', isClosed),
+                    _statusChip(
+                      context.tr(isClosed ? 'Closed' : 'Available'),
+                      isClosed,
+                    ),
                     const SizedBox(width: 8),
                     _irrigationChip(land.irrigationAvailable),
                   ],
@@ -209,7 +215,7 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    label: 'Manage Listing',
+                    label: context.tr('Manage Listing'),
                     icon: Icons.tune_rounded,
                     onPressed: () => _manageListing(land),
                   ),
@@ -285,7 +291,7 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
           ),
           const SizedBox(width: 4),
           Text(
-            available ? 'Irrigation Available' : 'Rainfed',
+            context.tr(available ? 'Irrigation Available' : 'Rainfed'),
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 12,
@@ -306,7 +312,7 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
               Icon(icon, color: AppColors.farmAccent, size: 42),
               const SizedBox(height: 12),
               Text(
-                title,
+                context.tr(title),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppColors.dark,
@@ -316,7 +322,7 @@ class _MyLandListingsScreenState extends State<MyLandListingsScreen> {
               ),
               const SizedBox(height: 5),
               Text(
-                detail,
+                context.tr(detail),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.muted, fontSize: 13),
               ),

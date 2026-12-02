@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../navigation/protected_feature_navigation.dart';
 import '../../../screens/auth/login_screen.dart';
@@ -12,7 +13,7 @@ class PlantIntroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Plant Recommendation',
+        title: context.tr('Plant Recommendation'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
@@ -31,8 +32,8 @@ class PlantIntroScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            const Text(
-              'Find the right plants for your home',
+            Text(
+              context.tr('Find the right plants for your home'),
               style: TextStyle(
                 fontSize: 24,
                 height: 1.2,
@@ -41,8 +42,10 @@ class PlantIntroScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Answer a few simple questions about sunlight and watering, and we will recommend home plants that thrive in your space.',
+            Text(
+              context.tr(
+                'Answer a few simple questions about sunlight and watering, and we will recommend home plants that thrive in your space.',
+              ),
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
@@ -50,30 +53,36 @@ class PlantIntroScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            const PlantInfoCard(
+            PlantInfoCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _IntroHighlight(
                     icon: Icons.wb_sunny_outlined,
-                    text: 'Choose where you will place your plant at home',
+                    text: context.tr(
+                      'Choose where you will place your plant at home',
+                    ),
                   ),
                   SizedBox(height: 14),
                   _IntroHighlight(
                     icon: Icons.water_drop_outlined,
-                    text: 'Pick how often you are comfortable watering',
+                    text: context.tr(
+                      'Pick how often you are comfortable watering',
+                    ),
                   ),
                   SizedBox(height: 14),
                   _IntroHighlight(
                     icon: Icons.eco_outlined,
-                    text: 'Optional soil and growth preferences for a closer fit',
+                    text: context.tr(
+                      'Optional soil and growth preferences for a closer fit',
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
             PrimaryButton(
-              label: 'Get Started',
+              label: context.tr('Get Started'),
               icon: Icons.arrow_forward_rounded,
               onPressed: () => ProtectedFeatureNavigation.open(
                 context,

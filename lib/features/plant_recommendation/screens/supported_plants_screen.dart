@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/plant.dart';
 import '../widgets/plant_widgets.dart';
@@ -53,12 +54,12 @@ class SupportedPlantsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Supported Plants',
+        title: context.tr('Supported Plants'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            const Text(
-              'Choose a plant to check',
+            Text(
+              context.tr('Choose a plant to check'),
               style: TextStyle(
                 color: AppColors.dark,
                 fontSize: 22,
@@ -66,8 +67,8 @@ class SupportedPlantsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Health analysis is available for these plants.',
+            Text(
+              context.tr('Health analysis is available for these plants.'),
               style: TextStyle(
                 color: AppColors.muted,
                 fontSize: 14,
@@ -140,7 +141,7 @@ class _SupportedPlantCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      supportedPlant.plant.name,
+                      context.tr(supportedPlant.plant.name),
                       style: const TextStyle(
                         color: AppColors.dark,
                         fontSize: 15,
@@ -157,8 +158,8 @@ class _SupportedPlantCard extends StatelessWidget {
                         color: AppColors.soft,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'Supported',
+                      child: Text(
+                        context.tr('Supported'),
                         style: TextStyle(
                           color: AppColors.primary,
                           fontSize: 11,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/plant.dart';
@@ -45,12 +46,12 @@ class PlantHealthUploadScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Upload Plant Image',
+        title: context.tr('Upload Plant Image'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            const Text(
-              'Selected Plant',
+            Text(
+              context.tr('Selected Plant'),
               style: TextStyle(
                 color: AppColors.muted,
                 fontSize: 14,
@@ -81,8 +82,8 @@ class PlantHealthUploadScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Choose a photo source',
+            Text(
+              context.tr('Choose a photo source'),
               style: TextStyle(
                 color: AppColors.dark,
                 fontSize: 17,
@@ -91,13 +92,13 @@ class PlantHealthUploadScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             PrimaryButton(
-              label: 'Camera',
+              label: context.tr('Camera'),
               icon: Icons.camera_alt_outlined,
               onPressed: () => _selectImage(context, ImageSource.camera),
             ),
             const SizedBox(height: 12),
             PrimaryButton(
-              label: 'Gallery',
+              label: context.tr('Gallery'),
               icon: Icons.photo_library_outlined,
               outlined: true,
               onPressed: () => _selectImage(context, ImageSource.gallery),

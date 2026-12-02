@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/map_type_toggle.dart';
 import '../../../widgets/primary_button.dart';
@@ -102,11 +103,11 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.cream,
         appBar: AppBar(
-          title: const Text('Land Analysis'),
+          title: Text(context.tr('Land Analysis')),
           actions: [
             if (_boundary.isNotEmpty)
               IconButton(
-                tooltip: 'Clear boundary',
+                tooltip: context.tr('Clear boundary'),
                 onPressed: () => setState(() {
                   _boundary.clear();
                   _isConfirmed = false;
@@ -139,7 +140,9 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                           Marker(
                             markerId: MarkerId('boundary-$index'),
                             position: _boundary[index],
-                            infoWindow: InfoWindow(title: 'Point ${index + 1}'),
+                            infoWindow: InfoWindow(
+                              title: '${context.tr('Point')} ${index + 1}',
+                            ),
                           ),
                       },
                       polylines: _boundary.length < 2
@@ -183,8 +186,10 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                         ),
                         child: Text(
                           _isConfirmed
-                              ? 'Boundary confirmed · ${_boundary.length} points'
-                              : 'Tap the map to draw your farm boundary',
+                              ? '${context.tr('Boundary confirmed')} · ${_boundary.length} ${context.tr('points')}'
+                              : context.tr(
+                                  'Tap the map to draw your farm boundary',
+                                ),
                           style: const TextStyle(
                             color: AppColors.dark,
                             fontWeight: FontWeight.w600,
@@ -210,7 +215,7 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                   children: [
                     if (!_isConfirmed) ...[
                       Text(
-                        '${_boundary.length} boundary point${_boundary.length == 1 ? '' : 's'}',
+                        '${_boundary.length} ${context.tr(_boundary.length == 1 ? 'boundary point' : 'boundary points')}',
                         style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 13,
@@ -218,7 +223,7 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                       ),
                       const SizedBox(height: 10),
                       PrimaryButton(
-                        label: 'Confirm land',
+                        label: context.tr('Confirm land'),
                         icon: Icons.check_circle_outline_rounded,
                         onPressed: _boundary.length < 3
                             ? null
@@ -233,21 +238,25 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => _selectDate(start: true),
-                              child: Text('From ${_displayDate(_startDate)}'),
+                              child: Text(
+                                '${context.tr('From')} ${_displayDate(_startDate)}',
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => _selectDate(start: false),
-                              child: Text('To ${_displayDate(_endDate)}'),
+                              child: Text(
+                                '${context.tr('To')} ${_displayDate(_endDate)}',
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
                       PrimaryButton(
-                        label: 'Analyze land',
+                        label: context.tr('Analyze land'),
                         icon: Icons.satellite_alt_rounded,
                         onPressed: _analyze,
                       ),
@@ -255,7 +264,7 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                     if (_selectionError != null) ...[
                       const SizedBox(height: 8),
                       Text(
-                        _selectionError!,
+                        context.tr(_selectionError!),
                         style: const TextStyle(
                           color: Color(0xFFB3261E),
                           fontSize: 12,
@@ -267,7 +276,7 @@ class _LandAnalysisScreenState extends State<LandAnalysisScreen> {
                         alignment: Alignment.center,
                         child: TextButton(
                           onPressed: () => setState(() => _isConfirmed = false),
-                          child: const Text('Edit boundary'),
+                          child: Text(context.tr('Edit boundary')),
                         ),
                       ),
                   ],

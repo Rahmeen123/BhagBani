@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/farmer.dart';
 import '../../widgets/direct_contact_card.dart';
@@ -26,7 +27,7 @@ class FarmerProfileScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Farmer Profile'),
+        title: Text(context.tr('Farmer Profile')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
@@ -82,7 +83,8 @@ class FarmerProfileScreen extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       farmer.location,
-                      style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                      style:
+                          const TextStyle(fontSize: 14, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -95,24 +97,28 @@ class FarmerProfileScreen extends StatelessWidget {
                       icon: Icons.star_rounded,
                       iconColor: Colors.amber,
                       title: farmer.rating.toStringAsFixed(1),
-                      subtitle: '${farmer.reviewsCount} Reviews',
+                      subtitle:
+                          '${farmer.reviewsCount} ${context.tr('Reviews')}',
                     ),
                     const SizedBox(width: 10),
                     _statBox(
                       icon: Icons.work_history_outlined,
                       iconColor: AppColors.secondary,
-                      title: '${farmer.experienceYears} Years',
-                      subtitle: 'Experience',
+                      title: '${farmer.experienceYears} ${context.tr('Years')}',
+                      subtitle: context.tr('Experience'),
                     ),
                     const SizedBox(width: 10),
                     _statBox(
                       icon: farmer.availability
                           ? Icons.check_circle_outline
                           : Icons.schedule,
-                      iconColor:
-                          farmer.availability ? AppColors.primary : Colors.orange,
-                      title: farmer.availability ? 'Available' : 'Not Available',
-                      subtitle: 'Availability',
+                      iconColor: farmer.availability
+                          ? AppColors.primary
+                          : Colors.orange,
+                      title: context.tr(
+                        farmer.availability ? 'Available' : 'Not Available',
+                      ),
+                      subtitle: context.tr('Availability'),
                     ),
                   ],
                 ),
@@ -124,7 +130,7 @@ class FarmerProfileScreen extends StatelessWidget {
           // ── About / Description Card ──────────────────────────────────────
           if (farmer.description.trim().isNotEmpty) ...[
             _infoCard(
-              title: 'About Farmer',
+              title: context.tr('About Farmer'),
               icon: Icons.person_outline_rounded,
               child: Text(
                 farmer.description,
@@ -140,7 +146,7 @@ class FarmerProfileScreen extends StatelessWidget {
 
           // ── Skills Card ───────────────────────────────────────────────────
           _infoCard(
-            title: 'Skills',
+            title: context.tr('Skills'),
             icon: Icons.agriculture_outlined,
             child: Wrap(
               spacing: 8,
@@ -170,7 +176,7 @@ class FarmerProfileScreen extends StatelessWidget {
 
           // ── Services Card ─────────────────────────────────────────────────
           _infoCard(
-            title: 'Services Offered',
+            title: context.tr('Services Offered'),
             icon: Icons.handyman_outlined,
             child: Column(
               children: farmer.services.map((svc) {
@@ -213,7 +219,8 @@ class FarmerProfileScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.soft.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+              border:
+                  Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
@@ -224,8 +231,8 @@ class FarmerProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Estimated Rate',
+                      Text(
+                        context.tr('Estimated Rate'),
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                       Text(
@@ -245,8 +252,8 @@ class FarmerProfileScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // ── Contact Information Card ──────────────────────────────────────
-          const Text(
-            'Contact Information',
+          Text(
+            context.tr('Contact Information'),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -255,13 +262,13 @@ class FarmerProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           DirectContactCard(
-            roleLabel: 'Farmer',
+            roleLabel: context.tr('Farmer'),
             name: farmer.name,
             phoneNumber: farmer.phone,
             whatsappNumber: farmer.effectiveWhatsapp,
             address: farmer.effectiveAddress,
-            callButtonLabel: 'Call Farmer',
-            whatsAppButtonLabel: 'WhatsApp Farmer',
+            callButtonLabel: context.tr('Call Farmer'),
+            whatsAppButtonLabel: context.tr('WhatsApp Farmer'),
             whatsAppMessage:
                 'Assalam-o-Alaikum ${farmer.name}, I saw your farmer profile on Baghbani.',
             accentColor: AppColors.primary,

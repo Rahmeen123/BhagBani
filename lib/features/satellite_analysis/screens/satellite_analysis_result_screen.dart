@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/land_analysis_result.dart';
 import '../widgets/analysis_metric_card.dart';
@@ -18,13 +19,13 @@ class SatelliteAnalysisResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final condition = result.isInconclusive
-        ? 'Inconclusive analysis'
+        ? context.tr('Inconclusive analysis')
         : (result.vegetationPercentage ?? 0) > 0
-            ? 'Vegetation detected'
-            : 'Low vegetation detected';
+            ? context.tr('Vegetation detected')
+            : context.tr('Low vegetation detected');
     return Scaffold(
       backgroundColor: AppColors.cream,
-      appBar: AppBar(title: const Text('Land Analysis')),
+      appBar: AppBar(title: Text(context.tr('Land Analysis'))),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -64,8 +65,12 @@ class SatelliteAnalysisResultScreen extends StatelessWidget {
                         Text(
                           result.message ??
                               (result.isInconclusive
-                                  ? 'Satellite data was unavailable or too cloudy to assess this boundary. Try another date range.'
-                                  : 'These estimates describe vegetation and surface conditions, not specific crops or plantation identification.'),
+                                  ? context.tr(
+                                      'Satellite data was unavailable or too cloudy to assess this boundary. Try another date range.',
+                                    )
+                                  : context.tr(
+                                      'These estimates describe vegetation and surface conditions, not specific crops or plantation identification.',
+                                    )),
                           style: const TextStyle(
                             color: AppColors.muted,
                             fontSize: 13,
@@ -88,34 +93,34 @@ class SatelliteAnalysisResultScreen extends StatelessWidget {
               childAspectRatio: 0.8,
               children: [
                 AnalysisMetricCard(
-                  title: 'Vegetation Coverage',
+                  title: context.tr('Vegetation Coverage'),
                   value: _percentage(result.vegetationPercentage),
-                  description: 'Vegetation detected by NDVI',
+                  description: context.tr('Vegetation detected by NDVI'),
                   icon: Icons.grass_rounded,
                   tint: AppColors.soft,
                   iconColor: AppColors.primary,
                 ),
                 AnalysisMetricCard(
-                  title: 'Bare Land',
+                  title: context.tr('Bare Land'),
                   value: _percentage(result.bareLandPercentage),
-                  description: 'Low NDVI surface estimate',
+                  description: context.tr('Low NDVI surface estimate'),
                   icon: Icons.landscape_rounded,
                   tint: AppColors.farmTint,
                   iconColor: AppColors.farmAccent,
                 ),
                 AnalysisMetricCard(
-                  title: 'Cloud Coverage',
+                  title: context.tr('Cloud Coverage'),
                   value: _percentage(result.cloudPercentage),
-                  description: 'Cloud-obscured pixels',
+                  description: context.tr('Cloud-obscured pixels'),
                   icon: Icons.cloud_outlined,
                   tint: AppColors.gardenTint,
                   iconColor: AppColors.gardenAccent,
                 ),
                 AnalysisMetricCard(
-                  title: 'Land Condition',
+                  title: context.tr('Land Condition'),
                   value: condition,
                   description: result.averageNdvi == null
-                      ? 'No reliable observation'
+                      ? context.tr('No reliable observation')
                       : 'Average NDVI ${result.averageNdvi!.toStringAsFixed(2)}',
                   icon: Icons.park_outlined,
                   tint: AppColors.nurseryTint,
@@ -126,7 +131,7 @@ class SatelliteAnalysisResultScreen extends StatelessWidget {
             if (result.observationDate != null) ...[
               const SizedBox(height: 16),
               Text(
-                'Observation date: ${_formatDate(result.observationDate!)}',
+                '${context.tr('Observation date')}: ${_formatDate(result.observationDate!)}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppColors.muted,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/plant.dart';
 import '../models/plant_preferences.dart';
@@ -19,7 +20,7 @@ class PlantScreenScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.cream,
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(title: Text(context.tr(title))),
         body: SafeArea(
           top: false,
           child: child,
@@ -66,7 +67,8 @@ class PlantVisualAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sunlight = PlantRecommendationService.normalizeSunlight(plant.sunlight);
+    final sunlight =
+        PlantRecommendationService.normalizeSunlight(plant.sunlight);
     final isLowLight = sunlight == SunlightPreference.lowLight;
     final isFullSun = sunlight == SunlightPreference.fullSun;
     final background = isFullSun
@@ -181,7 +183,7 @@ class PlantPreferenceOptionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        context.tr(title),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -191,7 +193,7 @@ class PlantPreferenceOptionCard extends StatelessWidget {
                       if (subtitle != null) ...[
                         const SizedBox(height: 3),
                         Text(
-                          subtitle!,
+                          context.tr(subtitle!),
                           style: const TextStyle(
                             fontSize: 12.5,
                             color: AppColors.muted,

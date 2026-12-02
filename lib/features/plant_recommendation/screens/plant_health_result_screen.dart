@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/plant.dart';
@@ -67,7 +68,7 @@ class _PlantHealthResultScreenState extends State<PlantHealthResultScreen> {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Plant Health Result',
+        title: context.tr('Plant Health Result'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
@@ -111,7 +112,7 @@ class _PlantHealthResultScreenState extends State<PlantHealthResultScreen> {
                   );
                 }
                 if (!snapshot.hasData) {
-                  return const PlantInfoCard(
+                  return PlantInfoCard(
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
                       child: Column(
@@ -121,7 +122,7 @@ class _PlantHealthResultScreenState extends State<PlantHealthResultScreen> {
                           ),
                           SizedBox(height: 14),
                           Text(
-                            'Checking plant health...',
+                            context.tr('Checking plant health...'),
                             style: TextStyle(
                               color: AppColors.dark,
                               fontWeight: FontWeight.w600,
@@ -165,10 +166,10 @@ class _AnalysisCard extends StatelessWidget {
             ? Icons.photo_camera_back_outlined
             : Icons.warning_amber_rounded;
     final heading = analysis.needsRetake
-        ? 'Photo needs another look'
+        ? context.tr('Photo needs another look')
         : analysis.isHealthy
-            ? 'Plant looks healthy'
-            : 'Plant health concern';
+            ? context.tr('Plant looks healthy')
+            : context.tr('Plant health concern');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,7 +197,7 @@ class _AnalysisCard extends StatelessWidget {
               if (analysis.message != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  analysis.message!,
+                  context.tr(analysis.message!),
                   style: const TextStyle(
                     color: AppColors.dark,
                     height: 1.4,
@@ -206,7 +207,7 @@ class _AnalysisCard extends StatelessWidget {
               if (analysis.label != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  analysis.label!,
+                  context.diseaseLabel(analysis.label!),
                   style: const TextStyle(
                     color: AppColors.dark,
                     fontSize: 16,
@@ -217,7 +218,7 @@ class _AnalysisCard extends StatelessWidget {
               if (analysis.confidence != null) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'Confidence: ${(analysis.confidence! * 100).toStringAsFixed(1)}%',
+                  '${context.tr('Confidence')}: ${(analysis.confidence! * 100).toStringAsFixed(1)}%',
                   style: const TextStyle(
                     color: AppColors.muted,
                     fontSize: 13,
@@ -227,7 +228,7 @@ class _AnalysisCard extends StatelessWidget {
               for (final tip in analysis.treatmentTips) ...[
                 const SizedBox(height: 10),
                 Text(
-                  '• $tip',
+                  '• ${context.tr(tip)}',
                   style: const TextStyle(
                     color: AppColors.dark,
                     height: 1.4,
@@ -241,7 +242,7 @@ class _AnalysisCard extends StatelessWidget {
         PlantInfoCard(
           padding: const EdgeInsets.all(14),
           child: Text(
-            analysis.disclaimer,
+            context.tr(analysis.disclaimer),
             style: const TextStyle(
               color: AppColors.muted,
               fontSize: 12.5,
@@ -252,7 +253,7 @@ class _AnalysisCard extends StatelessWidget {
         if (analysis.needsRetake) ...[
           const SizedBox(height: 16),
           PrimaryButton(
-            label: 'Choose Another Photo',
+            label: context.tr('Choose Another Photo'),
             icon: Icons.refresh_rounded,
             onPressed: onChooseAnotherPhoto,
           ),
@@ -279,7 +280,7 @@ class _RetryCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.dark,
@@ -290,7 +291,7 @@ class _RetryCard extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try again'),
+              label: Text(context.tr('Try again')),
             ),
           ],
         ),

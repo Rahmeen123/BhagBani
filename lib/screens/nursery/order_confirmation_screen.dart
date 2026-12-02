@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/plant_order.dart';
 import '../../widgets/primary_button.dart';
@@ -35,7 +36,9 @@ class OrderConfirmationScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.soft,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 3),
+                          border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.2),
+                              width: 3),
                         ),
                         child: const Icon(
                           Icons.check_circle_rounded,
@@ -45,8 +48,8 @@ class OrderConfirmationScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'Pickup Order Created!',
+                    Text(
+                      context.tr('Pickup Order Created!'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 24,
@@ -56,7 +59,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Order ID: ${order.id}',
+                      '${context.tr('Order ID')}: ${order.id}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 14,
@@ -86,26 +89,16 @@ class OrderConfirmationScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Plant Ordered', style: TextStyle(color: AppColors.muted)),
-                              Text(order.plantName, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.dark)),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Quantity', style: TextStyle(color: AppColors.muted)),
-                              Text('${order.quantity} units', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.dark)),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Total to Pay', style: TextStyle(color: AppColors.muted)),
                               Text(
-                                'Rs. ${order.totalPrice.toStringAsFixed(0)}',
-                                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary),
+                                context.tr('Plant Ordered'),
+                                style: const TextStyle(color: AppColors.muted),
+                              ),
+                              Text(
+                                context.tr(order.plantName),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.dark,
+                                ),
                               ),
                             ],
                           ),
@@ -113,16 +106,57 @@ class OrderConfirmationScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Payment Mode', style: TextStyle(color: AppColors.muted)),
+                              Text(
+                                context.tr('Quantity'),
+                                style: const TextStyle(color: AppColors.muted),
+                              ),
+                              Text(
+                                '${order.quantity} ${context.tr('units')}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.dark,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                context.tr('Total to Pay'),
+                                style: const TextStyle(color: AppColors.muted),
+                              ),
+                              Text(
+                                'Rs. ${order.totalPrice.toStringAsFixed(0)}',
+                                style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primary),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                context.tr('Payment Mode'),
+                                style: const TextStyle(color: AppColors.muted),
+                              ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: AppColors.soft,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   order.paymentMethod,
-                                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary),
                                 ),
                               ),
                             ],
@@ -143,28 +177,52 @@ class OrderConfirmationScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
+                          Row(
                             children: [
-                              Icon(Icons.directions_walk_rounded, color: AppColors.primary, size: 20),
+                              Icon(Icons.directions_walk_rounded,
+                                  color: AppColors.primary, size: 20),
                               SizedBox(width: 8),
                               Text(
-                                'How to Pick Up',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.dark),
+                                context.tr('How to Pick Up'),
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.dark),
                               ),
                             ],
                           ),
                           const SizedBox(height: 10),
                           RichText(
                             text: TextSpan(
-                              style: const TextStyle(fontSize: 13, color: AppColors.dark, height: 1.45),
+                              style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.dark,
+                                  height: 1.45),
                               children: [
-                                const TextSpan(text: 'Please visit '),
-                                TextSpan(text: order.nurseryName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                const TextSpan(text: ' at '),
-                                TextSpan(text: order.pickupAddress, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                const TextSpan(text: '. Provide your Order ID '),
-                                TextSpan(text: order.id, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
-                                const TextSpan(text: ' and pay cash upon collecting your healthy plants.'),
+                                TextSpan(
+                                    text: '${context.tr('Please visit')} '),
+                                TextSpan(
+                                    text: order.nurseryName,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700)),
+                                TextSpan(text: ' ${context.tr('at')} '),
+                                TextSpan(
+                                    text: order.pickupAddress,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w600)),
+                                TextSpan(
+                                  text:
+                                      '. ${context.tr('Provide your Order ID')} ',
+                                ),
+                                TextSpan(
+                                    text: order.id,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary)),
+                                TextSpan(
+                                  text:
+                                      ' ${context.tr('and pay cash upon collecting your healthy plants.')}',
+                                ),
                               ],
                             ),
                           ),
@@ -177,7 +235,7 @@ class OrderConfirmationScreen extends StatelessWidget {
 
               // Action Buttons
               PrimaryButton(
-                label: 'View My Orders',
+                label: context.tr('View My Orders'),
                 icon: Icons.receipt_long_rounded,
                 onPressed: () {
                   Navigator.pushReplacement(
@@ -190,7 +248,7 @@ class OrderConfirmationScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               PrimaryButton(
-                label: 'Back to Plants',
+                label: context.tr('Back to Plants'),
                 outlined: true,
                 onPressed: () {
                   Navigator.pop(context);

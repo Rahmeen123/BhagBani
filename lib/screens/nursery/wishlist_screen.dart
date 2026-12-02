@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/plant.dart';
 import '../../providers/auth_scope.dart';
@@ -67,7 +68,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Removed ${plant.name} from Wishlist'),
+        content: Text(
+          context.tr('Removed {plant} from Wishlist').replaceAll(
+                '{plant}',
+                context.tr(plant.name),
+              ),
+        ),
         backgroundColor: AppColors.dark,
         duration: const Duration(seconds: 2),
       ),
@@ -81,7 +87,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('My Wishlist'),
+        title: Text(context.tr('My Wishlist')),
       ),
       body: _isLoading
           ? const Center(
@@ -134,7 +140,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: _loadWishlist,
-                child: const Text('Try again'),
+                child: Text(context.tr('Try again')),
               ),
             ],
           ),
@@ -158,23 +164,25 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     color: AppColors.gardenAccent, size: 38),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Your Wishlist is Empty',
+              Text(
+                context.tr('Your Wishlist is Empty'),
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppColors.dark),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Explore healthy plants from nearby nurseries and tap the heart icon to save your favorites.',
+              Text(
+                context.tr(
+                  'Explore healthy plants from nearby nurseries and tap the heart icon to save your favorites.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: AppColors.muted, fontSize: 13.5, height: 1.45),
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label: 'Explore Plants',
+                label: context.tr('Explore Plants'),
                 icon: Icons.search_rounded,
                 onPressed: () {
                   Navigator.pushReplacement(

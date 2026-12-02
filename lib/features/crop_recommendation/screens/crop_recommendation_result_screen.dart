@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/crop_farm_location.dart';
@@ -74,7 +75,7 @@ class _CropRecommendationResultScreenState
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.cream,
-        appBar: AppBar(title: const Text('Crop Recommendations')),
+        appBar: AppBar(title: Text(context.tr('Crop Recommendations'))),
         body: SafeArea(
           top: false,
           child: _loading
@@ -99,7 +100,7 @@ class _LoadingState extends StatelessWidget {
   const _LoadingState();
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Column(
@@ -108,7 +109,7 @@ class _LoadingState extends StatelessWidget {
               CircularProgressIndicator(color: AppColors.primary),
               SizedBox(height: 18),
               Text(
-                'Analyzing your land and weather conditions...',
+                context.tr('Analyzing your land and weather conditions...'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.dark,
@@ -142,7 +143,7 @@ class _ErrorState extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                message,
+                context.tr(message),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppColors.dark,
@@ -151,7 +152,7 @@ class _ErrorState extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               PrimaryButton(
-                label: 'Retry',
+                label: context.tr('Retry'),
                 icon: Icons.refresh_rounded,
                 onPressed: onRetry,
               ),
@@ -176,12 +177,14 @@ class _SuccessState extends StatelessWidget {
   final CropWeather weather;
   final List<CropRecommendation> recommendations;
 
-  String _formatArea(double acres) {
+  String _formatArea(BuildContext context, double acres) {
     final kanals = acres * 8.0;
     final areaText = acres < 0.125
-        ? '${acres.toStringAsFixed(3)} Acres (${(acres * 160).toStringAsFixed(1)} Marlas)'
-        : '${acres.toStringAsFixed(2)} Acres (${kanals.toStringAsFixed(1)} Kanals)';
-    return pointCount >= 3 ? '$areaText · $pointCount corners' : areaText;
+        ? '${acres.toStringAsFixed(3)} ${context.tr('Acres')} (${(acres * 160).toStringAsFixed(1)} ${context.tr('Marlas')})'
+        : '${acres.toStringAsFixed(2)} ${context.tr('Acres')} (${kanals.toStringAsFixed(1)} ${context.tr('Kanals')})';
+    return pointCount >= 3
+        ? '$areaText · $pointCount ${context.tr('corners')}'
+        : areaText;
   }
 
   @override
@@ -208,8 +211,8 @@ class _SuccessState extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Farm location',
+                      Text(
+                        context.tr('Farm location'),
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.muted,
@@ -227,7 +230,7 @@ class _SuccessState extends StatelessWidget {
                       if (areaAcres != null && areaAcres! > 0) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Measured land: ${_formatArea(areaAcres!)}',
+                          '${context.tr('Measured land')}: ${_formatArea(context, areaAcres!)}',
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -244,8 +247,8 @@ class _SuccessState extends StatelessWidget {
           const SizedBox(height: 12),
           CropWeatherCard(weather: weather),
           const SizedBox(height: 22),
-          const Text(
-            'Top crop recommendations',
+          Text(
+            context.tr('Top crop recommendations'),
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,

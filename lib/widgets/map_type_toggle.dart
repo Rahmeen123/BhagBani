@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../core/localization/app_localizations.dart';
 import '../core/theme/app_theme.dart';
 
 /// Toggle pill allowing users to switch between Satellite and Normal map views.
@@ -33,14 +34,14 @@ class MapTypeToggle extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _MapTypeChip(
-              label: 'Satellite',
+              label: context.tr('Satellite'),
               icon: Icons.satellite_alt_rounded,
               selected: mapType == MapType.satellite,
               onTap: () => onChanged(MapType.satellite),
             ),
             const SizedBox(width: 2),
             _MapTypeChip(
-              label: 'Normal',
+              label: context.tr('Normal'),
               icon: Icons.map_outlined,
               selected: mapType == MapType.normal,
               onTap: () => onChanged(MapType.normal),

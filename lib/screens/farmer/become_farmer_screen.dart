@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/contact_information.dart';
 import '../../models/farmer.dart';
@@ -80,23 +81,25 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cream,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text(
-          'Profile Picture',
+        title: Text(
+          context.tr('Profile Picture'),
           style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.dark),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Enter an image URL for your profile photo (optional), or leave blank to use your initials avatar.',
+            Text(
+              context.tr(
+                'Enter an image URL for your profile photo (optional), or leave blank to use your initials avatar.',
+              ),
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'Profile Photo URL',
+              decoration: InputDecoration(
+                labelText: context.tr('Profile Photo URL'),
                 hintText: 'https://...',
                 prefixIcon: Icon(Icons.link_rounded),
               ),
@@ -106,7 +109,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, ''),
-            child: const Text('Clear'),
+            child: Text(context.tr('Clear')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -114,7 +117,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
+            child: Text(context.tr('Save')),
           ),
         ],
       ),
@@ -128,15 +131,15 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
   Future<void> _submitProfile() async {
     if (!_form.currentState!.validate()) return;
 
-    final selectedSkills = _skills.entries
-        .where((e) => e.value)
-        .map((e) => e.key)
-        .toList();
+    final selectedSkills =
+        _skills.entries.where((e) => e.value).map((e) => e.key).toList();
 
     if (selectedSkills.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select at least one farming skill'),
+        SnackBar(
+          content: Text(
+            context.tr('Please select at least one farming skill'),
+          ),
           backgroundColor: AppColors.gardenAccent,
         ),
       );
@@ -219,8 +222,8 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   color: AppColors.primary, size: 36),
             ),
             const SizedBox(height: 18),
-            const Text(
-              'Profile Registered!',
+            Text(
+              context.tr('Profile Registered!'),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -228,15 +231,17 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Your farmer profile is now visible in Hire Farmer. Land owners can call or WhatsApp you directly.',
+            Text(
+              context.tr(
+                'Your farmer profile is now visible in Hire Farmer. Land owners can call or WhatsApp you directly.',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 13.5, color: AppColors.muted, height: 1.45),
             ),
             const SizedBox(height: 22),
             PrimaryButton(
-              label: 'Done',
+              label: context.tr('Done'),
               onPressed: () {
                 Navigator.pop(context); // close dialog
                 Navigator.pop(context, true); // return
@@ -266,7 +271,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Become a Farmer'),
+        title: Text(context.tr('Become a Farmer')),
       ),
       body: Form(
         key: _form,
@@ -281,7 +286,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: AppColors.borderLight),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.eco_rounded, color: AppColors.primary, size: 32),
                   SizedBox(width: 14),
@@ -290,7 +295,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Offer Your Farming Services',
+                          context.tr('Offer Your Farming Services'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -299,7 +304,9 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                         ),
                         SizedBox(height: 3),
                         Text(
-                          'Register your profile on Baghbani so land owners can contact you directly.',
+                          context.tr(
+                            'Register your profile on Baghbani so land owners can contact you directly.',
+                          ),
                           style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.muted,
@@ -314,7 +321,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
             const SizedBox(height: 24),
 
             // SECTION 1: Personal Information
-            _sectionHeader('Personal Information'),
+            _sectionHeader(context, 'Personal Information'),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(18),
@@ -335,8 +342,9 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                           CircleAvatar(
                             radius: 40,
                             backgroundColor: AppColors.soft,
-                            backgroundImage:
-                                hasPhoto ? NetworkImage(_selectedAvatarUrl!) : null,
+                            backgroundImage: hasPhoto
+                                ? NetworkImage(_selectedAvatarUrl!)
+                                : null,
                             child: hasPhoto
                                 ? null
                                 : Text(
@@ -364,8 +372,8 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   const SizedBox(height: 6),
                   TextButton(
                     onPressed: _pickAvatarUrl,
-                    child: const Text(
-                      'Set Profile Picture',
+                    child: Text(
+                      context.tr('Set Profile Picture'),
                       style: TextStyle(
                         color: AppColors.secondary,
                         fontSize: 12.5,
@@ -379,28 +387,29 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   TextFormField(
                     controller: _nameController,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'Full Name',
-                      hintText: 'e.g. Tariq Mehmood',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Full Name'),
+                      hintText: context.tr('e.g. Tariq Mehmood'),
                       prefixIcon: Icon(Icons.person_outline_rounded,
                           color: AppColors.muted),
                     ),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Enter your name' : null,
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? context.tr('Enter your name')
+                        : null,
                   ),
                   const SizedBox(height: 14),
 
                   // Location
                   TextFormField(
                     controller: _locationController,
-                    decoration: const InputDecoration(
-                      labelText: 'Location / District',
-                      hintText: 'e.g. Sahiwal, Punjab',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Location / District'),
+                      hintText: context.tr('e.g. Sahiwal, Punjab'),
                       prefixIcon: Icon(Icons.location_on_outlined,
                           color: AppColors.muted),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Enter your location'
+                        ? context.tr('Enter your location')
                         : null,
                   ),
                   const SizedBox(height: 14),
@@ -409,14 +418,15 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   TextFormField(
                     controller: _addressController,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Address',
-                      hintText: 'e.g. Chak 89/6-R, Tehsil & District Sahiwal',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Address'),
+                      hintText: context
+                          .tr('e.g. Chak 89/6-R, Tehsil & District Sahiwal'),
                       prefixIcon:
                           Icon(Icons.home_outlined, color: AppColors.muted),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Enter your address'
+                        ? context.tr('Enter your address')
                         : null,
                   ),
                 ],
@@ -425,7 +435,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
             const SizedBox(height: 24),
 
             // SECTION 2: Contact Information
-            _sectionHeader('Contact Information'),
+            _sectionHeader(context, 'Contact Information'),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(18),
@@ -439,28 +449,28 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      hintText: 'e.g. 0300 1234567',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Phone Number'),
+                      hintText: context.tr('e.g. 0300 1234567'),
                       prefixIcon:
                           Icon(Icons.phone_outlined, color: AppColors.muted),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Enter your phone number'
+                        ? context.tr('Enter your phone number')
                         : null,
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _whatsappController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'WhatsApp Number',
-                      hintText: 'e.g. 0300 1234567',
+                    decoration: InputDecoration(
+                      labelText: context.tr('WhatsApp Number'),
+                      hintText: context.tr('e.g. 0300 1234567'),
                       prefixIcon:
                           Icon(Icons.chat_outlined, color: AppColors.muted),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Enter your WhatsApp number'
+                        ? context.tr('Enter your WhatsApp number')
                         : null,
                   ),
                 ],
@@ -469,7 +479,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
             const SizedBox(height: 24),
 
             // SECTION 3: Farming Information
-            _sectionHeader('Farming Information'),
+            _sectionHeader(context, 'Farming Information'),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(18),
@@ -488,16 +498,18 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                         child: TextFormField(
                           controller: _experienceController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Experience (Years)',
-                            hintText: 'e.g. 5',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Experience (Years)'),
+                            hintText: context.tr('e.g. 5'),
                             prefixIcon: Icon(Icons.work_history_outlined,
                                 color: AppColors.muted),
                           ),
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Required';
+                            if (v == null || v.trim().isEmpty) {
+                              return context.tr('Required');
+                            }
                             if (int.tryParse(v.trim()) == null) {
-                              return 'Numbers only';
+                              return context.tr('Numbers only');
                             }
                             return null;
                           },
@@ -507,9 +519,9 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                       Expanded(
                         child: TextFormField(
                           controller: _rateController,
-                          decoration: const InputDecoration(
-                            labelText: 'Daily Rate',
-                            hintText: 'Rs. 2,000 / day',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Daily Rate'),
+                            hintText: context.tr('Rs. 2,000 / day'),
                             prefixIcon: Icon(Icons.payments_outlined,
                                 color: AppColors.muted),
                           ),
@@ -520,8 +532,8 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   const SizedBox(height: 18),
 
                   // Skills Checkboxes
-                  const Text(
-                    'Skills',
+                  Text(
+                    context.tr('Skills'),
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
@@ -530,22 +542,25 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   ),
                   const SizedBox(height: 8),
                   ..._skills.keys.map((skill) {
-                    return CheckboxListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        skill,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.dark,
+                    return Material(
+                      color: Colors.transparent,
+                      child: CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          context.tr(skill),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.dark,
+                          ),
                         ),
+                        value: _skills[skill],
+                        activeColor: AppColors.primary,
+                        onChanged: (val) {
+                          setState(() => _skills[skill] = val ?? false);
+                        },
                       ),
-                      value: _skills[skill],
-                      activeColor: AppColors.primary,
-                      onChanged: (val) {
-                        setState(() => _skills[skill] = val ?? false);
-                      },
                     );
                   }),
                   const SizedBox(height: 14),
@@ -553,14 +568,15 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   // Services Offered Field
                   TextFormField(
                     controller: _servicesController,
-                    decoration: const InputDecoration(
-                      labelText: 'Services Offered',
-                      hintText: 'e.g. Soil Tillage, Sowing, Laser Leveling',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Services Offered'),
+                      hintText: context
+                          .tr('e.g. Soil Tillage, Sowing, Laser Leveling'),
                       prefixIcon:
                           Icon(Icons.handyman_outlined, color: AppColors.muted),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Enter your services'
+                        ? context.tr('Enter your services')
                         : null,
                   ),
                   const SizedBox(height: 14),
@@ -569,10 +585,11 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                   TextFormField(
                     controller: _aboutMeController,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'About Me (Optional)',
-                      hintText:
-                          'Share your agricultural background, crops managed, or machinery operated…',
+                    decoration: InputDecoration(
+                      labelText: context.tr('About Me (Optional)'),
+                      hintText: context.tr(
+                        'Share your agricultural background, crops managed, or machinery operated…',
+                      ),
                       alignLabelWithHint: true,
                     ),
                   ),
@@ -585,8 +602,8 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Availability',
+                          Text(
+                            context.tr('Availability'),
                             style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
@@ -595,7 +612,9 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _isAvailable ? 'Available' : 'Not Available',
+                            context.tr(
+                              _isAvailable ? 'Available' : 'Not Available',
+                            ),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: _isAvailable
@@ -620,7 +639,7 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
 
             // Submit Button
             PrimaryButton(
-              label: 'Create Farmer Profile',
+              label: context.tr('Create Farmer Profile'),
               icon: Icons.check_circle_rounded,
               busy: _isSubmitting,
               onPressed: _isSubmitting ? null : _submitProfile,
@@ -631,8 +650,8 @@ class _BecomeFarmerScreenState extends State<BecomeFarmerScreen> {
     );
   }
 
-  Widget _sectionHeader(String title) => Text(
-        title,
+  Widget _sectionHeader(BuildContext context, String title) => Text(
+        context.tr(title),
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,

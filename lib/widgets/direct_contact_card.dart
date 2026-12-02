@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/localization/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
@@ -34,8 +35,9 @@ class DirectContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveWhatsApp =
-        whatsappNumber.trim().isNotEmpty ? whatsappNumber.trim() : phoneNumber.trim();
+    final effectiveWhatsApp = whatsappNumber.trim().isNotEmpty
+        ? whatsappNumber.trim()
+        : phoneNumber.trim();
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -70,7 +72,7 @@ class DirectContactCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      roleLabel,
+                      context.tr(roleLabel),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -79,7 +81,7 @@ class DirectContactCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      name.isNotEmpty ? name : roleLabel,
+                      name.isNotEmpty ? name : context.tr(roleLabel),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -96,24 +98,30 @@ class DirectContactCard extends StatelessWidget {
           const SizedBox(height: 12),
           _ContactRow(
             icon: Icons.phone_outlined,
-            label: 'Phone Number',
-            value: phoneNumber.trim().isNotEmpty ? phoneNumber.trim() : 'Not provided',
+            label: context.tr('Phone Number'),
+            value: phoneNumber.trim().isNotEmpty
+                ? phoneNumber.trim()
+                : context.tr('Not provided'),
             accentColor: accentColor,
             canCopy: phoneNumber.trim().isNotEmpty,
           ),
           const SizedBox(height: 10),
           _ContactRow(
             icon: Icons.chat_outlined,
-            label: 'WhatsApp Number',
-            value: effectiveWhatsApp.isNotEmpty ? effectiveWhatsApp : 'Not provided',
+            label: context.tr('WhatsApp Number'),
+            value: effectiveWhatsApp.isNotEmpty
+                ? effectiveWhatsApp
+                : context.tr('Not provided'),
             accentColor: const Color(0xFF1F7A4C),
             canCopy: effectiveWhatsApp.isNotEmpty,
           ),
           const SizedBox(height: 10),
           _ContactRow(
             icon: Icons.location_on_outlined,
-            label: 'Address',
-            value: address.trim().isNotEmpty ? address.trim() : 'Not provided',
+            label: context.tr('Address'),
+            value: address.trim().isNotEmpty
+                ? address.trim()
+                : context.tr('Not provided'),
             accentColor: accentColor,
             canCopy: false,
           ),
@@ -127,7 +135,7 @@ class DirectContactCard extends StatelessWidget {
                       : () => DirectContactLauncher.call(context, phoneNumber),
                   icon: const Icon(Icons.call_rounded, size: 18),
                   label: Text(
-                    callButtonLabel,
+                    context.tr(callButtonLabel),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -135,7 +143,8 @@ class DirectContactCard extends StatelessWidget {
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 13, horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -158,14 +167,15 @@ class DirectContactCard extends StatelessWidget {
                           ),
                   icon: const Icon(Icons.chat_rounded, size: 18),
                   label: Text(
-                    whatsAppButtonLabel,
+                    context.tr(whatsAppButtonLabel),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF1F7A4C),
                     side: const BorderSide(color: Color(0xFF1F7A4C)),
-                    padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 13, horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -229,12 +239,20 @@ class _ContactRow extends StatelessWidget {
         if (canCopy)
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.muted),
-            tooltip: 'Copy',
+            icon: const Icon(Icons.copy_rounded,
+                size: 16, color: AppColors.muted),
+            tooltip: context.tr('Copy'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: value));
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$label copied')),
+                SnackBar(
+                  content: Text(
+                    context.tr('{label} copied').replaceAll(
+                      '{label}',
+                      context.tr(label),
+                    ),
+                  ),
+                ),
               );
             },
           ),

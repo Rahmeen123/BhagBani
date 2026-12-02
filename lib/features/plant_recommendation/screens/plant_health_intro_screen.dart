@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../widgets/plant_widgets.dart';
@@ -10,7 +11,7 @@ class PlantHealthIntroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Plant Health Analysis',
+        title: context.tr('Plant Health Analysis'),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
@@ -29,8 +30,8 @@ class PlantHealthIntroScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            const Text(
-              'Check the health of your plant',
+            Text(
+              context.tr('Check the health of your plant'),
               style: TextStyle(
                 fontSize: 24,
                 height: 1.2,
@@ -39,8 +40,10 @@ class PlantHealthIntroScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Choose a supported plant and upload a clear photo to check for common health concerns.',
+            Text(
+              context.tr(
+                'Choose a supported plant and upload a clear photo to check for common health concerns.',
+              ),
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
@@ -48,30 +51,36 @@ class PlantHealthIntroScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            const PlantInfoCard(
+            PlantInfoCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _HealthIntroHighlight(
                     icon: Icons.eco_outlined,
-                    text: 'Select one of the supported garden plants',
+                    text: context.tr(
+                      'Select one of the supported garden plants',
+                    ),
                   ),
                   SizedBox(height: 14),
                   _HealthIntroHighlight(
                     icon: Icons.photo_camera_back_outlined,
-                    text: 'Take a photo or choose one from your gallery',
+                    text: context.tr(
+                      'Take a photo or choose one from your gallery',
+                    ),
                   ),
                   SizedBox(height: 14),
                   _HealthIntroHighlight(
                     icon: Icons.health_and_safety_outlined,
-                    text: 'Review the health estimate and care guidance',
+                    text: context.tr(
+                      'Review the health estimate and care guidance',
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
             PrimaryButton(
-              label: 'View Supported Plants',
+              label: context.tr('View Supported Plants'),
               icon: Icons.arrow_forward_rounded,
               onPressed: () => Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(

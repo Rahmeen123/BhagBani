@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/land.dart';
 import '../../services/land_service.dart';
@@ -65,17 +66,20 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
         SnackBar(
           content: Text(
             willClose
-                ? 'Listing has been closed to new applicants.'
-                : 'Listing is now available for applicants.',
+                ? context.tr('Listing has been closed to new applicants.')
+                : context.tr('Listing is now available for applicants.'),
           ),
-          backgroundColor:
-              willClose ? AppColors.muted : AppColors.farmAccent,
+          backgroundColor: willClose ? AppColors.muted : AppColors.farmAccent,
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not update status: $error')),
+        SnackBar(
+          content: Text(context
+              .tr('Could not update status: {error}')
+              .replaceAll('{error}', '$error')),
+        ),
       );
     }
   }
@@ -86,18 +90,20 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cream,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text(
-          'Delete Listing?',
+        title: Text(
+          context.tr('Delete Listing?'),
           style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.dark),
         ),
-        content: const Text(
-          'This will permanently delete this land listing. This action cannot be undone.',
-          style: TextStyle(fontSize: 13.5, color: AppColors.muted, height: 1.4),
+        content: Text(
+          context.tr(
+              'This will permanently delete this land listing. This action cannot be undone.'),
+          style: const TextStyle(
+              fontSize: 13.5, color: AppColors.muted, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -108,7 +114,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
               ),
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(context.tr('Delete')),
           ),
         ],
       ),
@@ -119,11 +125,16 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
     try {
       await _service.deleteLand(_land.id, widget.ownerUserId);
       if (!mounted) return;
-      Navigator.pop(context, true); // return to listings screen with deleted flag
+      Navigator.pop(
+          context, true); // return to listings screen with deleted flag
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not delete listing: $error')),
+        SnackBar(
+          content: Text(context
+              .tr('Could not delete listing: {error}')
+              .replaceAll('{error}', '$error')),
+        ),
       );
     }
   }
@@ -138,7 +149,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Manage Listing'),
+        title: Text(context.tr('Manage Listing')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
@@ -219,25 +230,26 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
               _infoChip(
                 icon: Icons.square_foot_rounded,
                 text:
-                    '${_land.area % 1 == 0 ? _land.area.toInt() : _land.area} ${_land.areaUnit}',
+                    '${_land.area % 1 == 0 ? _land.area.toInt() : _land.area} ${context.tr(_land.areaUnit)}',
               ),
               if (_land.perimeterMeters != null && _land.perimeterMeters! > 0)
                 _infoChip(
                   icon: Icons.straighten_rounded,
-                  text:
-                      'Perimeter: ${LandGeometry.formatPerimeter(_land.perimeterMeters!)}',
+                  text: context.tr('Perimeter: {perimeter}').replaceAll(
+                      '{perimeter}',
+                      LandGeometry.formatPerimeter(_land.perimeterMeters!)),
                 ),
               _infoChip(
                 icon: Icons.grass_rounded,
-                text: _land.preferredCrop,
+                text: context.tr(_land.preferredCrop),
               ),
               _infoChip(
                 icon: Icons.water_drop_outlined,
-                text: _land.waterSource,
+                text: context.tr(_land.waterSource),
               ),
               _infoChip(
                 icon: Icons.terrain_rounded,
-                text: _land.soilType,
+                text: context.tr(_land.soilType),
               ),
             ],
           ),
@@ -254,9 +266,9 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Published Contact Information',
-                  style: TextStyle(
+                Text(
+                  context.tr('Published Contact Information'),
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.dark,
@@ -290,9 +302,9 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'About this land',
-                  style: TextStyle(
+                Text(
+                  context.tr('About this land'),
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.dark,
@@ -301,7 +313,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
                 const SizedBox(height: 8),
                 Text(
                   _land.description.isEmpty
-                      ? 'No additional description provided.'
+                      ? context.tr('No additional description provided.')
                       : _land.description,
                   style: const TextStyle(
                     fontSize: 13.5,
@@ -315,9 +327,9 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
           const SizedBox(height: 24),
 
           // Manage Actions: Edit Listing, Close Listing, Delete Listing
-          const Text(
-            'Listing Actions',
-            style: TextStyle(
+          Text(
+            context.tr('Listing Actions'),
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.dark,
@@ -329,7 +341,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
           OutlinedButton.icon(
             onPressed: _editListing,
             icon: const Icon(Icons.edit_outlined),
-            label: const Text('Edit Listing'),
+            label: Text(context.tr('Edit Listing')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               minimumSize: const Size.fromHeight(48),
@@ -347,7 +359,8 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
             icon: Icon(isClosed
                 ? Icons.restart_alt_rounded
                 : Icons.inventory_2_outlined),
-            label: Text(isClosed ? 'Reopen Listing' : 'Close Listing'),
+            label:
+                Text(context.tr(isClosed ? 'Reopen Listing' : 'Close Listing')),
             style: OutlinedButton.styleFrom(
               foregroundColor:
                   isClosed ? AppColors.farmAccent : AppColors.muted,
@@ -364,7 +377,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
           TextButton.icon(
             onPressed: _deleteListing,
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete Listing'),
+            label: Text(context.tr('Delete Listing')),
             style: TextButton.styleFrom(
               foregroundColor: const Color(0xFFE53935),
               minimumSize: const Size.fromHeight(48),
@@ -411,7 +424,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
             Icon(icon, size: 14, color: AppColors.farmAccent),
             const SizedBox(width: 6),
             Text(
-              text,
+              context.tr(text),
               style: const TextStyle(
                 color: AppColors.dark,
                 fontSize: 12,
@@ -431,7 +444,7 @@ class _ManageLandListingScreenState extends State<ManageLandListingScreen> {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
-        label,
+        context.tr(label),
         style: TextStyle(
           color: color,
           fontSize: 12,

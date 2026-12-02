@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../widgets/crop_feature_card.dart';
@@ -11,7 +12,7 @@ class CropRecommendationIntroScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.cream,
-        appBar: AppBar(title: const Text('Crop Recommendation')),
+        appBar: AppBar(title: Text(context.tr('Crop Recommendation'))),
         body: SafeArea(
           top: false,
           child: ListView(
@@ -30,8 +31,8 @@ class CropRecommendationIntroScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
-                'Find crops suited to your farm',
+              Text(
+                context.tr('Find crops suited to your farm'),
                 style: TextStyle(
                   fontSize: 24,
                   height: 1.2,
@@ -40,9 +41,10 @@ class CropRecommendationIntroScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'We combine your farm location with local weather conditions '
-                'to suggest suitable field crops.',
+              Text(
+                context.tr(
+                  'We combine your farm location with local weather conditions to suggest suitable field crops.',
+                ),
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.5,
@@ -50,30 +52,32 @@ class CropRecommendationIntroScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              const CropFeatureCard(
+              CropFeatureCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _IntroPoint(
                       icon: Icons.map_outlined,
-                      text: 'Select your farm on the map',
+                      text: context.tr('Select your farm on the map'),
                     ),
                     SizedBox(height: 14),
                     _IntroPoint(
                       icon: Icons.cloud_outlined,
-                      text: 'Use current NASA weather conditions',
+                      text: context.tr('Use current NASA weather conditions'),
                     ),
                     SizedBox(height: 14),
                     _IntroPoint(
                       icon: Icons.grass_rounded,
-                      text: 'Compare the top three crop recommendations',
+                      text: context.tr(
+                        'Compare the top three crop recommendations',
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label: 'Get started',
+                label: context.tr('Get started'),
                 icon: Icons.arrow_forward_rounded,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(

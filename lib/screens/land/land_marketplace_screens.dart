@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/land.dart';
 import '../../providers/auth_scope.dart';
@@ -73,11 +74,11 @@ class _FindLandScreenState extends State<FindLandScreen> {
       backgroundColor: AppColors.cream,
       appBar: AppBar(
         backgroundColor: AppColors.cream,
-        title: const Text('Find Land'),
+        title: Text(context.tr('Find Land')),
         actions: [
           if (!isGuest)
             IconButton(
-              tooltip: 'My land listings',
+              tooltip: context.tr('My land listings'),
               onPressed: () => Navigator.pushNamed(
                 context,
                 '/my-land-listings',
@@ -93,7 +94,7 @@ class _FindLandScreenState extends State<FindLandScreen> {
           if (snapshot.hasError) {
             return _LoadMessage(
               icon: Icons.cloud_off_outlined,
-              title: 'Could not load land listings',
+              title: context.tr('Could not load land listings'),
               detail: snapshot.error.toString(),
             );
           }
@@ -127,7 +128,7 @@ class _FindLandScreenState extends State<FindLandScreen> {
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppColors.borderLight),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.agriculture_rounded,
                         color: AppColors.farmAccent, size: 34),
@@ -137,7 +138,7 @@ class _FindLandScreenState extends State<FindLandScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Grow something great',
+                            context.tr('Grow something great'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -146,7 +147,9 @@ class _FindLandScreenState extends State<FindLandScreen> {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Explore farmland shared by owners, inspect boundaries, and contact owners directly.',
+                            context.tr(
+                              'Explore farmland shared by owners, inspect boundaries, and contact owners directly.',
+                            ),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.muted,
@@ -163,8 +166,8 @@ class _FindLandScreenState extends State<FindLandScreen> {
               TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Search land by name or location',
+                decoration: InputDecoration(
+                  hintText: context.tr('Search land by name or location'),
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
               ),
@@ -174,24 +177,28 @@ class _FindLandScreenState extends State<FindLandScreen> {
                 runSpacing: 10,
                 children: [
                   _filter<String>(
+                    context: context,
                     label: 'Location',
                     value: _location,
                     options: locations,
                     onChanged: (value) => setState(() => _location = value),
                   ),
                   _filter<String>(
+                    context: context,
                     label: 'Preferred crop',
                     value: _crop,
                     options: crops,
                     onChanged: (value) => setState(() => _crop = value),
                   ),
                   _filter<String>(
+                    context: context,
                     label: 'Water source',
                     value: _water,
                     options: waters,
                     onChanged: (value) => setState(() => _water = value),
                   ),
                   _filter<String>(
+                    context: context,
                     label: 'Area',
                     value: _area,
                     options: const [
@@ -205,7 +212,13 @@ class _FindLandScreenState extends State<FindLandScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                '${filtered.length} available ${filtered.length == 1 ? 'land' : 'lands'}',
+                context
+                    .tr('{count} available {landLabel}')
+                    .replaceAll('{count}', '${filtered.length}')
+                    .replaceAll(
+                      '{landLabel}',
+                      context.tr(filtered.length == 1 ? 'land' : 'lands'),
+                    ),
                 style: const TextStyle(
                   color: AppColors.dark,
                   fontSize: 16,
@@ -214,10 +227,10 @@ class _FindLandScreenState extends State<FindLandScreen> {
               ),
               const SizedBox(height: 10),
               if (filtered.isEmpty)
-                const _LoadMessage(
+                _LoadMessage(
                   icon: Icons.search_off_rounded,
-                  title: 'No matching land found',
-                  detail: 'Try adjusting your search or filters.',
+                  title: context.tr('No matching land found'),
+                  detail: context.tr('Try adjusting your search or filters.'),
                 )
               else
                 ...filtered.map(
@@ -256,7 +269,7 @@ class LandDetailScreen extends StatelessWidget {
       backgroundColor: AppColors.cream,
       appBar: AppBar(
         backgroundColor: AppColors.cream,
-        title: const Text('Land Details'),
+        title: Text(context.tr('Land Details')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -290,7 +303,7 @@ class LandDetailScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Selected Land Area: ${LandGeometry.formatAcres(boundaryAcres)}',
+                      '${context.tr('Selected Land Area')}: ${LandGeometry.formatAcres(boundaryAcres)}',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -333,29 +346,29 @@ class LandDetailScreen extends StatelessWidget {
             children: [
               _InfoChip(
                 icon: Icons.square_foot_rounded,
-                text: 'Area: ${_areaText(land)}',
+                text: '${context.tr('Area')}: ${_areaText(land)}',
               ),
               _InfoChip(
                 icon: Icons.grass_rounded,
-                text: 'Crop: ${land.preferredCrop}',
+                text: '${context.tr('Crop')}: ${land.preferredCrop}',
               ),
               _InfoChip(
                 icon: Icons.water_drop_outlined,
                 text:
-                    'Irrigation: ${land.irrigationAvailable ? 'Available' : 'Not Available'}',
+                    '${context.tr('Irrigation')}: ${context.tr(land.irrigationAvailable ? 'Available' : 'Not Available')}',
               ),
               _InfoChip(
                 icon: Icons.opacity_rounded,
-                text: 'Water: ${land.waterSource}',
+                text: '${context.tr('Water')}: ${context.tr(land.waterSource)}',
               ),
               _InfoChip(
                 icon: Icons.terrain_rounded,
-                text: 'Soil: ${land.soilType}',
+                text: '${context.tr('Soil')}: ${context.tr(land.soilType)}',
               ),
             ],
           ),
           const SizedBox(height: 22),
-          const _SectionTitle('Land Description'),
+          _SectionTitle(context.tr('Land Description')),
           const SizedBox(height: 8),
           Text(
             land.description,
@@ -368,16 +381,16 @@ class LandDetailScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           // ── Contact Section ───────────────────────────────────────────────
-          const _SectionTitle('Contact Owner'),
+          _SectionTitle(context.tr('Contact Owner')),
           const SizedBox(height: 10),
           DirectContactCard(
-            roleLabel: 'Land Owner',
+            roleLabel: context.tr('Land Owner'),
             name: land.ownerName,
             phoneNumber: land.ownerPhone,
             whatsappNumber: land.ownerWhatsapp,
             address: land.ownerAddress,
-            callButtonLabel: 'Call Owner',
-            whatsAppButtonLabel: 'WhatsApp Owner',
+            callButtonLabel: context.tr('Call Owner'),
+            whatsAppButtonLabel: context.tr('WhatsApp Owner'),
             whatsAppMessage:
                 'Assalam-o-Alaikum ${land.ownerName}, I saw your land "${land.landName}" on Baghbani.',
             accentColor: AppColors.farmAccent,
@@ -410,7 +423,7 @@ class _LandCard extends StatelessWidget {
             LandBoundaryPreview(
               points: land.polygonCoordinates,
               height: 174,
-              badgeText: '${_areaText(land)} • Farm Boundary',
+              badgeText: '${_areaText(land)} • ${context.tr('Farm Boundary')}',
             )
           else
             _LandImage(land: land, height: 174),
@@ -442,8 +455,8 @@ class _LandCard extends StatelessWidget {
                     _InfoChip(
                       icon: Icons.water_drop_outlined,
                       text: land.irrigationAvailable
-                          ? 'Irrigation: ${land.waterSource}'
-                          : 'Irrigation: Not Available',
+                          ? '${context.tr('Irrigation')}: ${context.tr(land.waterSource)}'
+                          : '${context.tr('Irrigation')}: ${context.tr('Not Available')}',
                     ),
                   ],
                 ),
@@ -458,8 +471,10 @@ class _LandCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
-                  child:
-                      PrimaryButton(label: 'View Details', onPressed: onView),
+                  child: PrimaryButton(
+                    label: context.tr('View Details'),
+                    onPressed: onView,
+                  ),
                 ),
               ],
             ),
@@ -586,7 +601,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        title,
+        context.tr(title),
         style: const TextStyle(
             color: AppColors.dark, fontSize: 16, fontWeight: FontWeight.w700),
       );
@@ -618,7 +633,7 @@ class _LoadMessage extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                detail,
+                context.tr(detail),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: AppColors.muted, fontSize: 13, height: 1.4),
@@ -630,6 +645,7 @@ class _LoadMessage extends StatelessWidget {
 }
 
 Widget _filter<T>({
+  required BuildContext context,
   required String label,
   required T? value,
   required List<T> options,
@@ -647,11 +663,18 @@ Widget _filter<T>({
       value: value,
       isExpanded: true,
       underline: const SizedBox.shrink(),
-      hint: Text(label, overflow: TextOverflow.ellipsis),
+      hint: Text(context.tr(label), overflow: TextOverflow.ellipsis),
       items: [
-        DropdownMenuItem<T>(value: null, child: Text('All $label')),
-        ...options.map((option) =>
-            DropdownMenuItem<T>(value: option, child: Text('$option'))),
+        DropdownMenuItem<T>(
+          value: null,
+          child: Text('${context.tr('All')} ${context.tr(label)}'),
+        ),
+        ...options.map(
+          (option) => DropdownMenuItem<T>(
+            value: option,
+            child: Text(context.tr('$option')),
+          ),
+        ),
       ],
       onChanged: onChanged,
     ),

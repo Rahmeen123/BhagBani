@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../core/localization/app_localizations.dart';
 import '../core/theme/app_theme.dart';
 import '../models/land_coordinate.dart';
 import '../utils/land_geometry.dart';
@@ -212,7 +213,7 @@ class _LandBoundaryMapState extends State<LandBoundaryMap> {
               widget.points[i].longitude,
             ),
             draggable: widget.onDragPoint != null,
-            infoWindow: InfoWindow(title: 'Point ${i + 1}'),
+            infoWindow: InfoWindow(title: '${context.tr('Point')} ${i + 1}'),
             onDragEnd: widget.onDragPoint == null
                 ? null
                 : (pos) => widget.onDragPoint!(
@@ -232,7 +233,7 @@ class _LandBoundaryMapState extends State<LandBoundaryMap> {
       Marker(
         markerId: const MarkerId('farm-center'),
         position: LatLng(center.latitude, center.longitude),
-        infoWindow: const InfoWindow(title: 'Farm Location'),
+        infoWindow: InfoWindow(title: context.tr('Farm Location')),
       ),
     };
   }

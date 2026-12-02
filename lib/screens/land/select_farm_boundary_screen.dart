@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/tree_recommendation/models/land_location.dart';
 import '../../features/tree_recommendation/services/location_service.dart';
@@ -84,8 +85,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
     final existing = widget.draft.existingLand;
     if (existing != null && existing.polygonCoordinates.isNotEmpty) {
       _points = List<LandCoordinate>.from(existing.polygonCoordinates);
-      _focusTarget =
-          existing.centerLocation ?? LandGeometry.centerOf(_points);
+      _focusTarget = existing.centerLocation ?? LandGeometry.centerOf(_points);
       _isConfirmed = _points.length >= 3;
     }
     _addressController = TextEditingController(text: widget.draft.location);
@@ -149,7 +149,8 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
   Future<void> _searchLocation() async {
     final query = _searchController.text.trim();
     if (query.isEmpty) {
-      setState(() => _statusError = 'Enter a town, village, or area to search.');
+      setState(
+          () => _statusError = 'Enter a town, village, or area to search.');
       return;
     }
     setState(() {
@@ -162,7 +163,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
       setState(() {
         _searchResults = results;
         if (results.isEmpty) {
-          _statusError = 'No locations found for "$query".';
+          _statusError = 'No locations found for "{query}".';
         }
       });
     } catch (_) {
@@ -277,7 +278,8 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
   Future<void> _continueToContactInfo() async {
     if (_points.length < 3) {
       setState(() {
-        _statusError = 'Tap at least 3 points on the map to draw your farm boundary.';
+        _statusError =
+            'Tap at least 3 points on the map to draw your farm boundary.';
       });
       return;
     }
@@ -313,7 +315,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('Select Farm Boundary'),
+        title: Text(context.tr('Select Farm Boundary')),
       ),
       body: SafeArea(
         top: false,
@@ -331,8 +333,10 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                           controller: _searchController,
                           textInputAction: TextInputAction.search,
                           onSubmitted: (_) => _searchLocation(),
-                          decoration: const InputDecoration(
-                            hintText: 'Search village, town, or district',
+                          decoration: InputDecoration(
+                            hintText: context.tr(
+                              'Search village, town, or district',
+                            ),
                             prefixIcon: Icon(
                               Icons.search_rounded,
                               color: AppColors.muted,
@@ -363,7 +367,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('Search'),
+                              : Text(context.tr('Search')),
                         ),
                       ),
                     ],
@@ -386,19 +390,22 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                         ),
                         itemBuilder: (context, index) {
                           final item = _searchResults[index];
-                          return ListTile(
-                            dense: true,
-                            leading: const Icon(
-                              Icons.place_outlined,
-                              color: AppColors.farmAccent,
+                          return Material(
+                            color: Colors.transparent,
+                            child: ListTile(
+                              dense: true,
+                              leading: const Icon(
+                                Icons.place_outlined,
+                                color: AppColors.farmAccent,
+                              ),
+                              title: Text(
+                                item.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              onTap: () => _selectSearchResult(item),
                             ),
-                            title: Text(
-                              item.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                            onTap: () => _selectSearchResult(item),
                           );
                         },
                       ),
@@ -441,12 +448,36 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                         ),
                         child: Text(
                           _isConfirmed
-                              ? 'Boundary locked (${_points.length} points). Tap Edit Boundary to adjust.'
+                              ? context
+                                  .tr(
+                                    'Boundary locked ({count} points). Tap Edit Boundary to adjust.',
+                                  )
+                                  .replaceAll('{count}', '${_points.length}')
                               : _points.isEmpty
-                                  ? 'Tap corners of your farm on the map to draw the boundary'
+                                  ? context.tr(
+                                      'Tap corners of your farm on the map to draw the boundary',
+                                    )
                                   : _points.length < 3
-                                      ? '${_points.length} point${_points.length == 1 ? '' : 's'} placed — tap ${3 - _points.length} more to form polygon'
-                                      : '${_points.length} boundary points placed — drag pins or tap to add more',
+                                      ? context
+                                          .tr(
+                                            '{count} points placed — tap {remaining} more to form polygon',
+                                          )
+                                          .replaceAll(
+                                            '{count}',
+                                            '${_points.length}',
+                                          )
+                                          .replaceAll(
+                                            '{remaining}',
+                                            '${3 - _points.length}',
+                                          )
+                                      : context
+                                          .tr(
+                                            '{count} boundary points placed — drag pins or tap to add more',
+                                          )
+                                          .replaceAll(
+                                            '{count}',
+                                            '${_points.length}',
+                                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -479,7 +510,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                               ? null
                               : _undoLastPoint,
                           icon: const Icon(Icons.undo_rounded, size: 18),
-                          label: const Text('Undo'),
+                          label: Text(context.tr('Undo')),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.dark,
                             side: const BorderSide(color: AppColors.border),
@@ -497,7 +528,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                             Icons.delete_outline_rounded,
                             size: 18,
                           ),
-                          label: const Text('Clear'),
+                          label: Text(context.tr('Clear')),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: const Color(0xFFB3261E),
                             side: const BorderSide(color: AppColors.border),
@@ -521,7 +552,9 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                                 : Icons.check_rounded,
                             size: 18,
                           ),
-                          label: Text(_isConfirmed ? 'Edit Boundary' : 'Confirm'),
+                          label: Text(context.tr(
+                            _isConfirmed ? 'Edit Boundary' : 'Confirm',
+                          )),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
@@ -553,7 +586,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                                 label: 'Total Land Area',
                                 value: hasPolygon
                                     ? LandGeometry.formatAcres(_areaAcres)
-                                    : '0.00 Acres',
+                                    : '0.00 ${context.tr('Acres')}',
                               ),
                             ),
                             Container(
@@ -588,9 +621,11 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                             Expanded(
                               child: Text(
                                 _isResolvingAddress
-                                    ? 'Resolving farm address...'
+                                    ? context.tr('Resolving farm address...')
                                     : _addressController.text.trim().isEmpty
-                                        ? 'Address will update from boundary center'
+                                        ? context.tr(
+                                            'Address will update from boundary center',
+                                          )
                                         : _addressController.text.trim(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -606,7 +641,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                         if (_center != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            'Center: ${_center!}',
+                            '${context.tr('Center')}: ${_center!}',
                             style: const TextStyle(
                               fontSize: 11.5,
                               color: AppColors.muted,
@@ -620,7 +655,10 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                   if (_statusError != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      _statusError!,
+                      context.tr(_statusError!).replaceAll(
+                            '{query}',
+                            _searchController.text.trim(),
+                          ),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -630,7 +668,7 @@ class _SelectFarmBoundaryScreenState extends State<SelectFarmBoundaryScreen> {
                   ],
                   const SizedBox(height: 12),
                   PrimaryButton(
-                    label: 'Add Contact Information',
+                    label: context.tr('Add Contact Information'),
                     icon: Icons.contact_phone_outlined,
                     onPressed: !hasPolygon ? null : _continueToContactInfo,
                   ),
@@ -655,7 +693,7 @@ class _MetricBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label,
+            context.tr(label),
             style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
           ),
           const SizedBox(height: 2),

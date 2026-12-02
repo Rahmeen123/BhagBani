@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/plant_preferences.dart';
@@ -64,7 +65,7 @@ class _PlantRecommendationResultScreenState
 
   @override
   Widget build(BuildContext context) => PlantScreenScaffold(
-        title: 'Recommended Plants',
+        title: context.tr('Recommended Plants'),
         child: _loading
             ? const _LoadingView()
             : _error != null
@@ -93,7 +94,7 @@ class _LoadingView extends StatelessWidget {
   const _LoadingView();
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
         child: Padding(
           padding: EdgeInsets.all(28),
           child: Column(
@@ -102,7 +103,7 @@ class _LoadingView extends StatelessWidget {
               CircularProgressIndicator(color: AppColors.primary),
               SizedBox(height: 20),
               Text(
-                'Finding your best plant matches...',
+                context.tr('Finding your best plant matches...'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -112,7 +113,9 @@ class _LoadingView extends StatelessWidget {
               ),
               SizedBox(height: 8),
               Text(
-                'Matching home plants to your light and watering routine.',
+                context.tr(
+                  'Matching home plants to your light and watering routine.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.muted, height: 1.4),
               ),
@@ -150,7 +153,7 @@ class _ErrorView extends StatelessWidget {
               TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
+                label: Text(context.tr('Try again')),
               ),
             ],
           ),
@@ -184,8 +187,8 @@ class _EmptyResultsView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'No matching plants found',
+              Text(
+                context.tr('No matching plants found'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
@@ -194,8 +197,10 @@ class _EmptyResultsView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Try picking another light or watering option to discover suitable plants for your garden.',
+              Text(
+                context.tr(
+                  'Try picking another light or watering option to discover suitable plants for your garden.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13.5,
@@ -205,7 +210,7 @@ class _EmptyResultsView extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label: 'Adjust Preferences',
+                label: context.tr('Adjust Preferences'),
                 onPressed: onAdjust,
               ),
             ],
@@ -236,8 +241,8 @@ class _ResultsListView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Your Garden Profile',
+                Text(
+                  context.tr('Your Garden Profile'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -251,19 +256,20 @@ class _ResultsListView extends StatelessWidget {
                   children: [
                     _PreferencePill(
                       text:
-                          '${preferences.sunlight.emoji} ${preferences.sunlight.title}',
+                          '${preferences.sunlight.emoji} ${context.tr(preferences.sunlight.title)}',
                     ),
                     _PreferencePill(
                       text:
-                          '${preferences.watering.emoji} ${preferences.watering.title}',
+                          '${preferences.watering.emoji} ${context.tr(preferences.watering.title)}',
                     ),
                     if (preferences.soilType != null)
                       _PreferencePill(
-                        text: 'Soil: ${preferences.soilType!.label}',
+                        text:
+                            '${context.tr('Soil:')} ${context.tr(preferences.soilType!.label)}',
                       ),
                     if (preferences.growth != GrowthPreference.noPreference)
                       _PreferencePill(
-                        text: preferences.growth.label,
+                        text: context.tr(preferences.growth.label),
                       ),
                   ],
                 ),
@@ -271,8 +277,8 @@ class _ResultsListView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Recommended Plants',
+          Text(
+            context.tr('Recommended Plants'),
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -280,8 +286,10 @@ class _ResultsListView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Filtered to match your sunlight and care preferences.',
+          Text(
+            context.tr(
+              'Filtered to match your sunlight and care preferences.',
+            ),
             style: TextStyle(
               fontSize: 13,
               color: AppColors.muted,
@@ -381,7 +389,7 @@ class _PlantRecommendationCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'اردو نام: ${recommendation.urduName}',
+                        '${context.tr('اردو نام')}: ${recommendation.urduName}',
                         style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
@@ -395,23 +403,32 @@ class _PlantRecommendationCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             _PlantFact(
-              label: 'Growth',
-              value: PlantRecommendationService.formatGrowthLabel(plant.growth),
+              label: context.tr('Growth'),
+              value: context.tr(
+                PlantRecommendationService.formatGrowthLabel(plant.growth),
+              ),
             ),
             _PlantFact(
-              label: 'Soil',
-              value: PlantRecommendationService.formatSoilLabel(plant.soil),
+              label: context.tr('Soil'),
+              value: context.tr(
+                PlantRecommendationService.formatSoilLabel(plant.soil),
+              ),
             ),
-            _PlantFact(label: 'Watering', value: plant.watering),
             _PlantFact(
-              label: 'Fertilization',
-              value: PlantRecommendationService.formatFertilizationLabel(
-                plant.fertilizationType,
+              label: context.tr('Watering'),
+              value: context.tr(plant.watering),
+            ),
+            _PlantFact(
+              label: context.tr('Fertilization'),
+              value: context.tr(
+                PlantRecommendationService.formatFertilizationLabel(
+                  plant.fertilizationType,
+                ),
               ),
             ),
             const SizedBox(height: 12),
             PrimaryButton(
-              label: 'View Details',
+              label: context.tr('View Details'),
               outlined: true,
               height: 44,
               borderRadius: 14,

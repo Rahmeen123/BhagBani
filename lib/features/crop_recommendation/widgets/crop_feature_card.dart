@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/crop_recommendation_result.dart';
 
@@ -31,8 +32,8 @@ class CropWeatherCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Current weather',
+            Text(
+              context.tr('Current weather'),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -44,19 +45,19 @@ class CropWeatherCard extends StatelessWidget {
               children: [
                 _WeatherValue(
                   icon: Icons.thermostat_rounded,
-                  label: 'Temperature',
+                  label: context.tr('Temperature'),
                   value: '${weather.temperature.toStringAsFixed(1)} °C',
                 ),
                 _WeatherValue(
                   icon: Icons.water_drop_outlined,
-                  label: 'Rainfall',
+                  label: context.tr('Rainfall'),
                   value: '${weather.rainfall.toStringAsFixed(1)} mm',
                 ),
                 _WeatherValue(
                   icon: Icons.water_rounded,
-                  label: 'Humidity',
+                  label: context.tr('Humidity'),
                   value: weather.humidity == null
-                      ? 'Unavailable'
+                      ? context.tr('Unavailable')
                       : '${weather.humidity!.toStringAsFixed(0)}%',
                 ),
               ],
@@ -96,7 +97,7 @@ class _WeatherValue extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              label,
+              context.tr(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: AppColors.muted),
@@ -152,7 +153,7 @@ class CropPredictionCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Confidence: $confidence%',
+                  '${context.tr('Confidence')}: $confidence%',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -160,8 +161,8 @@ class CropPredictionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Suitable based on current climate conditions.',
+                Text(
+                  context.tr('Suitable based on current climate conditions.'),
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.4,

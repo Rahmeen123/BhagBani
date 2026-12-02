@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class AnalysisMetricCard extends StatelessWidget {
@@ -42,7 +43,7 @@ class AnalysisMetricCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              title,
+              context.tr(title),
               style: const TextStyle(
                 color: AppColors.muted,
                 fontSize: 13,
@@ -60,7 +61,7 @@ class AnalysisMetricCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              description,
+              context.tr(description),
               style: const TextStyle(
                 color: AppColors.muted,
                 fontSize: 11,

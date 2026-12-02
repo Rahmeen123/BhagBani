@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import 'help_guide_content_screen.dart';
 
@@ -11,14 +12,14 @@ class HelpGuideScreen extends StatelessWidget {
         backgroundColor: AppColors.cream,
         appBar: AppBar(
           backgroundColor: AppColors.cream,
-          title: const Text('Help & Guide'),
+          title: Text(context.tr('Help & Guide')),
           elevation: 0,
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            const Text(
-              'Choose Language',
+            Text(
+              context.tr('Choose Language'),
               style: TextStyle(
                 color: AppColors.dark,
                 fontWeight: FontWeight.w700,
@@ -28,7 +29,7 @@ class HelpGuideScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _LanguageCard(
               flag: '🇬🇧',
-              title: 'English Guide',
+              title: context.tr('English Guide'),
               onTap: () => _openGuide(context, isUrdu: false),
             ),
             _LanguageCard(

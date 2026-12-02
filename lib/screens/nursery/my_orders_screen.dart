@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/plant_order.dart';
 import '../../providers/auth_scope.dart';
@@ -74,7 +75,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.cream,
         elevation: 0,
-        title: const Text('My Plant Orders'),
+        title: Text(context.tr('My Plant Orders')),
       ),
       body: Column(
         children: [
@@ -90,7 +91,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 final filter = _filters[i];
                 final isSelected = _selectedFilter == filter;
                 return ChoiceChip(
-                  label: Text(filter),
+                  label: Text(context.tr(filter)),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   backgroundColor: AppColors.white,
@@ -155,7 +156,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: _loadOrders,
-                child: const Text('Try again'),
+                child: Text(context.tr('Try again')),
               ),
             ],
           ),
@@ -179,23 +180,25 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                     color: AppColors.primary, size: 38),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'No Orders Found',
+              Text(
+                context.tr('No Orders Found'),
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppColors.dark),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'You haven’t placed any plant pickup orders yet. Browse nurseries near you to reserve plants.',
+              Text(
+                context.tr(
+                  'You haven’t placed any plant pickup orders yet. Browse nurseries near you to reserve plants.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: AppColors.muted, fontSize: 13.5, height: 1.45),
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label: 'Browse Plants',
+                label: context.tr('Browse Plants'),
                 icon: Icons.search_rounded,
                 onPressed: () {
                   Navigator.pushReplacement(
