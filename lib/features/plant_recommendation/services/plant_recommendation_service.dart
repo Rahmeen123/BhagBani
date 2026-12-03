@@ -5,6 +5,8 @@ import '../models/plant_recommendation.dart';
 
 /// Exact-filter home plant matching engine (non-ML).
 class PlantRecommendationService {
+  static const int _maxRecommendations = 5;
+
   static const Map<String, WateringPreference> _wateringMapping = {
     'water when soil is dry': WateringPreference.lowCare,
     'let soil dry between watering': WateringPreference.lowCare,
@@ -70,7 +72,7 @@ class PlantRecommendationService {
           .toList(growable: false);
     }
 
-    return matches.map((plant) {
+    return matches.take(_maxRecommendations).map((plant) {
       final localName = PlantLocalNames.resolve(plant.name);
       return PlantRecommendation(
         plant: plant,

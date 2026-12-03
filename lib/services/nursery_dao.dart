@@ -438,6 +438,17 @@ class NurseryDao {
       final orders = <PlantOrder>[];
       for (var index = 0; index < rows.length; index++) {
         final item = _cartItemFromRow(rows[index]);
+        final nurseryRows = await transaction.query(
+          'nurseries',
+          columns: ['address', 'city'],
+          where: 'id = ?',
+          whereArgs: [item.nurseryId],
+          limit: 1,
+        );
+        final orderPickupAddress = nurseryRows.isEmpty
+            ? pickupAddress
+            : '${nurseryRows.single['address']}, '
+                '${nurseryRows.single['city']}';
         final order = PlantOrder(
           id: 'ORD-${now.microsecondsSinceEpoch}-$index',
           buyerUserId: userId,
@@ -452,7 +463,7 @@ class NurseryDao {
           totalPrice: item.totalPrice,
           paymentMethod: paymentMethod,
           status: 'Pending',
-          pickupAddress: pickupAddress,
+          pickupAddress: orderPickupAddress,
           pickupNotes: pickupNotes,
           createdAt: now,
         );
