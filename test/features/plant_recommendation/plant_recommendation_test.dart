@@ -61,7 +61,7 @@ void main() {
       expect(PlantRepository.decodeCsvBytes(bytes), 'Devil’s Ivy');
     });
 
-    test('returns more than five unique plants matching sunlight and care',
+    test('returns the top five unique plants matching sunlight and care',
         () async {
       final plants = await PlantRepository().getPlants();
       final results = service.recommend(
@@ -74,7 +74,7 @@ void main() {
         ),
       );
 
-      expect(results.length, greaterThan(5));
+      expect(results, hasLength(5));
       expect(
         results.map((r) => r.plant.name.toLowerCase()).toSet(),
         hasLength(results.length),
@@ -440,16 +440,14 @@ void main() {
     testWidgets('supported plants expose the camera and gallery health action',
         (tester) async {
       final plants = await PlantRepository().getPlants();
-      final tomato = PlantRecommendationService()
-          .recommend(
-            plants: plants,
-            preferences: const PlantPreferences(
-              sunlight: SunlightPreference.fullSun,
-              watering: WateringPreference.regularCare,
-            ),
-          )
-          .firstWhere(
-              (recommendation) => recommendation.plant.name == 'Tomato');
+      final tomatoPlant = plants.firstWhere((plant) => plant.name == 'Tomato');
+      final tomato = PlantRecommendationService().recommend(
+        plants: [tomatoPlant],
+        preferences: const PlantPreferences(
+          sunlight: SunlightPreference.fullSun,
+          watering: WateringPreference.regularCare,
+        ),
+      ).single;
 
       expect(tomato.plant.healthSupported, isTrue);
       await tester.pumpWidget(
