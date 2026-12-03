@@ -15,7 +15,7 @@ void main() {
   setUpAll(() => initializeSqliteForTests('dashboard-nursery'));
 
   testWidgets(
-      'places Add your nursery in Dashboard and removes it from Profile',
+      'shows only crop and tree options in Farm and keeps the nursery entry',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     await prepareDatabaseForWidgetTest(tester);
@@ -30,6 +30,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Crop Recommendation'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Crop Recommendation'), findsOneWidget);
+    expect(find.text('Tree Recommendation'), findsOneWidget);
+    expect(find.text('Plantation Planning'), findsNothing);
+    expect(find.text('Land Analysis'), findsNothing);
 
     await tester.scrollUntilVisible(
       find.text('Add your nursery'),
