@@ -7,6 +7,7 @@ import '../../models/plant_order.dart';
 import '../../providers/auth_scope.dart';
 import '../../services/nursery_service.dart';
 import '../../widgets/primary_button.dart';
+import 'browse_plants_screen.dart';
 import 'order_confirmation_screen.dart';
 
 class BuyPlantScreen extends StatefulWidget {
@@ -66,8 +67,7 @@ class _BuyPlantScreenState extends State<BuyPlantScreen> {
     setState(() => _isSubmitting = true);
     final user = AuthScope.of(context).profile;
     final total = widget.plant.price * _quantity;
-    final orderId =
-        'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final orderId = 'ORD-${DateTime.now().microsecondsSinceEpoch}';
 
     final order = PlantOrder(
       id: orderId,
@@ -506,6 +506,18 @@ class _BuyPlantScreenState extends State<BuyPlantScreen> {
             icon: Icons.check_circle_rounded,
             busy: _isSubmitting,
             onPressed: _isSubmitting ? null : _placeOrder,
+          ),
+          TextButton.icon(
+            onPressed: _isSubmitting
+                ? null
+                : () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BrowsePlantsScreen(),
+                      ),
+                    ),
+            icon: const Icon(Icons.add_shopping_cart_rounded),
+            label: Text(context.tr('Add more plants')),
           ),
         ],
       ),

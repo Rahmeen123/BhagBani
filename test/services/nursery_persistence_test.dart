@@ -124,22 +124,61 @@ void main() {
     expect(
         (await service.getCartItems('owner@example.com')).single.quantity, 3);
 
+    await service.addToCart(
+      userId: 'owner@example.com',
+      plant: Plant(
+        id: 'plant_other_nursery',
+        nurseryId: 'nursery_other',
+        nurseryName: 'Other Nursery',
+        name: 'Other Plant',
+        scientificName: 'Planta altera',
+        category: 'Outdoor',
+        price: 500,
+        quantity: 4,
+        height: '1 foot',
+        description: '',
+        images: [],
+        createdAt: DateTime(2026),
+      ),
+      quantity: 1,
+    );
     final orders = await service.checkoutCart(
       userId: 'owner@example.com',
       buyerName: 'Owner',
       buyerPhone: '03001234567',
       pickupAddress: 'Garden Road, Lahore',
     );
-    expect(orders, hasLength(1));
-    expect(orders.single.totalPrice, 4350);
+    expect(orders, hasLength(2));
+    expect(orders.map((order) => order.nurseryId).toSet(), hasLength(2));
+    expect(orders.map((order) => order.nurseryId), contains('nursery_other'));
+    expect(orders.map((order) => order.id).toSet(), hasLength(2));
+    expect(
+      orders
+          .singleWhere((order) => order.nurseryId != 'nursery_other')
+          .totalPrice,
+      4350,
+    );
     expect(await service.getCartItems('owner@example.com'), isEmpty);
 
     await service.close();
     service = createService();
     final history = await service.getOrdersForUser('owner@example.com');
-    expect(history.any((order) => order.id == orders.single.id), isTrue);
     expect(
-      history.singleWhere((order) => order.id == orders.single.id).totalPrice,
+      history.map((order) => order.id).toSet(),
+      containsAll(orders.map((order) => order.id)),
+    );
+    expect(
+      history
+          .singleWhere(
+            (order) =>
+                order.id ==
+                orders
+                    .firstWhere(
+                      (order) => order.nurseryId != 'nursery_other',
+                    )
+                    .id,
+          )
+          .totalPrice,
       4350,
     );
   });
