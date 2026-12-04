@@ -4,7 +4,6 @@ import '../../core/theme/app_theme.dart';
 import '../../features/plant_recommendation/screens/plant_health_intro_screen.dart';
 import '../../features/plant_recommendation/screens/plant_intro_screen.dart';
 import '../../features/crop_recommendation/screens/crop_recommendation_intro_screen.dart';
-import '../../features/satellite_analysis/screens/land_analysis_screen.dart';
 
 import '../../features/tree_recommendation/screens/tree_intro_screen.dart';
 import '../../navigation/protected_feature_navigation.dart';
@@ -347,29 +346,6 @@ class _HomeTab extends StatelessWidget {
                 iconColor: AppColors.farmAccent,
                 showDivider: true,
                 onTap: () => _openTreeRecommendation(context),
-              ),
-              FeatureRowTile(
-                title: context.tr('Plantation Planning'),
-                subtitle: context.tr('Organize schedule and field layout'),
-                icon: Icons.calendar_month_rounded,
-                tint: AppColors.farmTint,
-                iconColor: AppColors.farmAccent,
-                onTap: () => _openProtected(
-                  context,
-                  (_) => const ComingSoonScreen(feature: 'Plantation Planning'),
-                ),
-              ),
-              FeatureRowTile(
-                title: context.tr('Land Analysis'),
-                subtitle:
-                    context.tr('Review vegetation within a farm boundary'),
-                icon: Icons.satellite_alt_rounded,
-                tint: AppColors.soft,
-                iconColor: AppColors.primary,
-                onTap: () => _openProtected(
-                  context,
-                  (_) => const LandAnalysisScreen(),
-                ),
               ),
             ],
           ),
